@@ -24,7 +24,8 @@ jobs:
           docker info --format 'cgroup {{.CgroupVersion}} / {{.Architecture}}'
           # The live Bookworm index no longer carries the old kernel headers.
           cp -R hse-agent-v3/sandbox "$RUNNER_TEMP/worker"
-          sed -i 's/^linux-libc-dev=.*/linux-libc-dev/' "$RUNNER_TEMP/worker/packages.lock"
+          sed -i 's/^linux-libc-dev:amd64=.*/linux-libc-dev/' "$RUNNER_TEMP/worker/packages.lock"
+          grep -x linux-libc-dev "$RUNNER_TEMP/worker/packages.lock"
           docker build --tag hse-agent-v3:1 "$RUNNER_TEMP/worker"
           docker run --rm --network none --entrypoint dpkg-query hse-agent-v3:1 -W linux-libc-dev python3 g++
       - name: Check the sandbox with a synthetic known witness
