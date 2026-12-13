@@ -1,0 +1,121 @@
+{
+  "attempts_sha256": "2bca48f8b116e62a0197c3eae6b4da433eebfbf84c66d95d4bca154fe19f0a4c",
+  "local": {
+    "image": "sha256:b22ff636eb9b523792cca50e89026be2d7c081e9f90390c9ff482412f02170a1",
+    "platforms": {
+      "atcoder": {
+        "code": {
+          "atcoder_extra.py": "167d3318ccd01786f3eed8c1698411f614d691cc5122a24e81be82b493573e80",
+          "atcoder_oracles.py": "637c833616524e5581d2fe9741560ff3950abc5f0e3ef17e3b82dca3ecd778c6",
+          "benchmark_score.py": "b7cde7347748e1d97bc98cf189db62ba5ec946101dc67f181d67add4b6f1715b",
+          "judge.py": "e279575ce6bfb73fdd073cd13c947c8ffa6a0160ed7e258907d8a8b32096f1eb",
+          "judge_sandbox.py": "4c33017a482ac826f6f69f735cc018bf19992ab2756f205ff7c24255b1e64dd1",
+          "model_io.py": "93827eec7e8f9664c7615a7cf1dac924cb482310e605cbee1b56113bb6fed9f2",
+          "report.py": "d1f9edaebb73b4e4691b1e5637de87eb37630d8555f5d00b27a10e7be7b4f117",
+          "sandbox.py": "ad1af8ad64913cd2c8aa1ea84fc23b03f5288053d87133683d39b647f5b101ca",
+          "validators.py": "bca4eb9408e0c8b15e7f930e3e778daac7ca9e12b36d6208b1a593093fbc3c41"
+        },
+        "excluded": 0,
+        "infrastructure_retries": 0,
+        "judge_sha256": "b427dc4c6cce5a61a752ff5997920eb82f64dbee79691b67ad327f7038cc475b",
+        "qualified": 48,
+        "runtime": {
+          "build_memory_mib": 768,
+          "build_seconds": 60,
+          "disk_bytes": 134217728,
+          "max_input_bytes": 10000000,
+          "max_stderr_bytes": 1000000,
+          "max_stdout_bytes": 10000000,
+          "pids_limit": 64,
+          "wall_timeout_seconds": 10
+        }
+      },
+      "codeforces": {
+        "code": {
+          "benchmark_score.py": "b7cde7347748e1d97bc98cf189db62ba5ec946101dc67f181d67add4b6f1715b",
+          "external_eval.py": "fb10497964c51ee6725b51c0a4ed74851bb37543fb8089ed67a69f4249a5d48d",
+          "judge.py": "e279575ce6bfb73fdd073cd13c947c8ffa6a0160ed7e258907d8a8b32096f1eb",
+          "judge_sandbox.py": "4c33017a482ac826f6f69f735cc018bf19992ab2756f205ff7c24255b1e64dd1",
+          "model_io.py": "93827eec7e8f9664c7615a7cf1dac924cb482310e605cbee1b56113bb6fed9f2",
+          "report.py": "d1f9edaebb73b4e4691b1e5637de87eb37630d8555f5d00b27a10e7be7b4f117",
+          "sandbox.py": "ad1af8ad64913cd2c8aa1ea84fc23b03f5288053d87133683d39b647f5b101ca",
+          "validators.py": "bca4eb9408e0c8b15e7f930e3e778daac7ca9e12b36d6208b1a593093fbc3c41"
+        },
+        "excluded": 0,
+        "infrastructure_retries": 0,
+        "judge_sha256": "3221552d86a05a7e51bcbbdb94fd2c82442c44eeac53b693d0f71dc3441a9c5c",
+        "qualified": 27,
+        "runtime": {
+          "build_memory_mib": 768,
+          "build_seconds": 60,
+          "disk_bytes": 134217728,
+          "max_input_bytes": 10000000,
+          "max_stderr_bytes": 1000000,
+          "max_stdout_bytes": 10000000,
+          "pids_limit": 64,
+          "wall_timeout_seconds": 10
+        }
+      }
+    },
+    "verdicts_sha256": "d981ebdccedad38e86ce59ce667a46f55a9eb1b1adf78d786076858e843d17e2"
+  },
+  "remote": {
+    "image": "sha256:0b43c12548b29609bd65179e932412fe80b47b3320a46ef707fc0eee9e1399cd",
+    "platforms": {
+      "atcoder": {
+        "code": {
+          "atcoder_extra.py": "167d3318ccd01786f3eed8c1698411f614d691cc5122a24e81be82b493573e80",
+          "atcoder_oracles.py": "637c833616524e5581d2fe9741560ff3950abc5f0e3ef17e3b82dca3ecd778c6",
+          "benchmark_score.py": "02d1d17201036928478c96085037ce798b2d477ea6d9ac05b61b6f25756aecc0",
+          "judge.py": "e279575ce6bfb73fdd073cd13c947c8ffa6a0160ed7e258907d8a8b32096f1eb",
+          "judge_sandbox.py": "4c33017a482ac826f6f69f735cc018bf19992ab2756f205ff7c24255b1e64dd1",
+          "model_io.py": "93827eec7e8f9664c7615a7cf1dac924cb482310e605cbee1b56113bb6fed9f2",
+          "report.py": "60992986cc8e5a55c480ae22335a8e7838a0b43a727120094c4d6318963bdc4b",
+          "sandbox.py": "ad1af8ad64913cd2c8aa1ea84fc23b03f5288053d87133683d39b647f5b101ca",
+          "validators.py": "bca4eb9408e0c8b15e7f930e3e778daac7ca9e12b36d6208b1a593093fbc3c41"
+        },
+        "excluded": 0,
+        "infrastructure_retries": 0,
+        "judge_sha256": "5d8a37296e39799dfc447b3e2588c5397cd8a06caea3e325335290d6516461e6",
+        "qualified": 48,
+        "runtime": {
+          "build_memory_mib": 768,
+          "build_seconds": 60,
+          "disk_bytes": 134217728,
+          "max_input_bytes": 10000000,
+          "max_stderr_bytes": 1000000,
+          "max_stdout_bytes": 10000000,
+          "pids_limit": 64,
+          "wall_timeout_seconds": 10
+        }
+      },
+      "codeforces": {
+        "code": {
+          "benchmark_score.py": "02d1d17201036928478c96085037ce798b2d477ea6d9ac05b61b6f25756aecc0",
+          "external_eval.py": "fb10497964c51ee6725b51c0a4ed74851bb37543fb8089ed67a69f4249a5d48d",
+          "judge.py": "e279575ce6bfb73fdd073cd13c947c8ffa6a0160ed7e258907d8a8b32096f1eb",
+          "judge_sandbox.py": "4c33017a482ac826f6f69f735cc018bf19992ab2756f205ff7c24255b1e64dd1",
+          "model_io.py": "93827eec7e8f9664c7615a7cf1dac924cb482310e605cbee1b56113bb6fed9f2",
+          "report.py": "60992986cc8e5a55c480ae22335a8e7838a0b43a727120094c4d6318963bdc4b",
+          "sandbox.py": "ad1af8ad64913cd2c8aa1ea84fc23b03f5288053d87133683d39b647f5b101ca",
+          "validators.py": "bca4eb9408e0c8b15e7f930e3e778daac7ca9e12b36d6208b1a593093fbc3c41"
+        },
+        "excluded": 0,
+        "infrastructure_retries": 0,
+        "judge_sha256": "a257cbe33e14589ac2e22d6b153c73ab4bcf2a43fefd4fbf0b84898c9d653dc9",
+        "qualified": 27,
+        "runtime": {
+          "build_memory_mib": 768,
+          "build_seconds": 60,
+          "disk_bytes": 134217728,
+          "max_input_bytes": 10000000,
+          "max_stderr_bytes": 1000000,
+          "max_stdout_bytes": 10000000,
+          "pids_limit": 64,
+          "wall_timeout_seconds": 10
+        }
+      }
+    },
+    "verdicts_sha256": "6995877fa7673dd1b4749238dd2000311f966040d1138a35995579b4891009e8"
+  }
+}

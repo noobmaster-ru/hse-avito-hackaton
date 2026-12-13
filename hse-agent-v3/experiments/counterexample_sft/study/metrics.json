@@ -1,0 +1,15 @@
+{
+  "steps": 354,
+  "best_step": 175,
+  "best_validation_nll": 1.846339039909843,
+  "seed": 20261208,
+  "revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+  "training_sha256": "1b8272297d5d03b88b80f31fb615cec7b7a563b0cee612ba5e2863a3ce51fdf5",
+  "adapter_sha256": "8b6881bb8b7ae7afe0a8a3f7db3faa5be89d7e6bd98436b0ae8c19c1faa63b16",
+  "peak_gpu_gib": 3.94069766998291,
+  "known_targets": 39,
+  "base_nll": 3.387171913579453,
+  "adapter_nll": 2.650078832548718,
+  "base_ppl": 29.582172917065563,
+  "adapter_ppl": 14.155154488298665
+}

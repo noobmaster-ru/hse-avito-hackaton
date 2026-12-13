@@ -50,4 +50,4 @@ V3_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v
 
 [Архитектура и инструменты](docs/ARCHITECTURE.md) · [Артефакты и независимая оценка](docs/EXPERIMENTS.md)
 
-[Дообучение Qwen на TrickyBugs в Colab и проверка на Codeforces с исходником решения и без него](experiments/counterexample_sft/README.md)
+[Дообучение 3B в Colab](experiments/counterexample_sft/README.md) · [Сравнение с Qwen3-Coder-Next без инструментов](experiments/counterexample_sft/study/REPORT.md)

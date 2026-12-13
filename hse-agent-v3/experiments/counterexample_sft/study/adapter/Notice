@@ -1,0 +1,6 @@
+Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.
+
+This experimental PEFT adapter was trained on 12 December 2026 on TrickyBugs.
+It changes q_proj and v_proj in blocks 28-35 when applied to Qwen2.5-Coder-3B-Instruct.
+No original Qwen weight files are redistributed or modified in place.
+Non-commercial research only. See LICENSE.
