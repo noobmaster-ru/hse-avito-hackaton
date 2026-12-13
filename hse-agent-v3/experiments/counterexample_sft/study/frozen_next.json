@@ -1,0 +1,8 @@
+{
+  "evaluation_files": {
+    "samples/atcoder/coder_next.jsonl": "9e438f583e5560d1906a71c73bab598d01ccee80b460352b73799ce7a34fa482",
+    "samples/atcoder/coder_next.jsonl.meta.json": "4463109ee9f38864a661679ee59add522aebb0f6480b55a7ffc671afa66013ca",
+    "samples/codeforces/coder_next.jsonl": "6d930cc5cd577a11f66b1a9694fd184457cf24ba7aeaa0135d146e0d3cb5432b",
+    "samples/codeforces/coder_next.jsonl.meta.json": "079ecf3eecc16a69e3b7f29bc74765c84cc9c54286bcc92a10af7b80e0bbe4b2"
+  }
+}

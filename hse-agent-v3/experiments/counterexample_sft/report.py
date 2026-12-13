@@ -124,8 +124,8 @@ def example(rows):
 def summarize(plan_rows, scored_rows):
     plan, split = read_plan(plan_rows)
     arms = list(scored_rows)
-    if set(arms) not in ({"base"}, {"base", "adapter"}, {"base", "adapter", "adapter_statement_only"}):
-        raise ValueError("Report needs a base arm, optionally with an adapter and its statement-only control")
+    if set(arms) not in ({"coder_next"}, {"base"}, {"base", "adapter"}, {"base", "adapter", "adapter_statement_only"}):
+        raise ValueError("Expected a stand-alone Coder Next run or the paired base/adapter protocol")
     totals, slots, protocols, pending = {}, {}, set(), []
     for arm, source in scored_rows.items():
         scores, arm_protocols, infra = read_scores(source, arm, plan, split)
@@ -150,9 +150,10 @@ def summarize(plan_rows, scored_rows):
                         pending.append(dict(item, reason=INFRA, seed=row["seed"], stdin=row["stdin"]))
     if len(protocols) > 1:
         raise ValueError("Conflicting generation protocols or judge revisions across candidates")
-    for arm in slots.keys() - {"base"}:
-        for slot in slots["base"].keys() & slots[arm].keys():
-            if slots["base"][slot]["seed"] != slots[arm][slot]["seed"]:
+    reference = "coder_next" if "coder_next" in slots else "base"
+    for arm in slots.keys() - {reference}:
+        for slot in slots[reference].keys() & slots[arm].keys():
+            if slots[reference][slot]["seed"] != slots[arm][slot]["seed"]:
                 raise ValueError(f"Unpaired random seeds at {slot}")
     protocol_sha256, judge_sha256 = next(iter(protocols), (None, None))
     summary = {
@@ -213,10 +214,10 @@ def summarize(plan_rows, scored_rows):
     else:
         summary["examples"] = {}
         for record in per_pair:
-            for row in record["base"]["attempts"]:
+            for row in record[reference]["attempts"]:
                 category = row.get("detail", "invalid_input") if row["verdict"] == "invalid_input" else row["verdict"]
                 summary["examples"].setdefault(category, {
-                    "pair_id": record["pair_id"], "problem_id": record["problem_id"], "base": example([row]),
+                    "pair_id": record["pair_id"], "problem_id": record["problem_id"], reference: example([row]),
                 })
     return summary, per_pair, pending
 
@@ -229,11 +230,11 @@ def markdown(summary):
         lines.append(f"Ожидают проверки {summary['pending_slots']} позиций. Их список в `pending.jsonl`.")
     else:
         arms = summary["arms"]
-        header = ["Метрика", "Base"] + (["LoRA", "Разница, п. п."] if "adapter" in arms else [])
+        header = ["Метрика", "Coder Next" if "coder_next" in arms else "Base"] + (["LoRA", "Разница, п. п."] if "adapter" in arms else [])
         lines.extend(["| " + " | ".join(header) + " |", "|" + "---|" * len(header)])
         for metric, label in zip(METRICS, LABELS):
             cells = [label]
-            for arm in ["base", "adapter"]:
+            for arm in ["base", "adapter", "coder_next"]:
                 if arm in arms:
                     m = arms[arm]["metrics"][metric]
                     cells.append(f"{m['numerator']}/{m['denominator']} ({m['percent']:.2f}%)")

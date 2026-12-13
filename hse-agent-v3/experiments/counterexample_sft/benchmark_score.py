@@ -52,6 +52,8 @@ def read_arm(path, arm, pairs, prompts_sha):
     require(pid == meta["protocol_sha256"] and meta["model"] == arm, f"Wrong generation metadata: {sidecar}")
     require(protocol["pairs_sha256"] == prompts_sha and protocol["generation"] == CONFIG["generation"]
             and protocol["seed"] == CONFIG["seed"], f"Prompt cohort or sampling configuration changed: {sidecar}")
+    if arm == "coder_next":
+        require(protocol.get("base") == "qwen/qwen3-coder-next", "Incorrect Coder Next identity")
     if arm in {"adapter", "adapter_statement_only"}:
         report.sha256_field(meta, "adapter_sha256")
     else:
@@ -280,8 +282,10 @@ def execute(root, pairs, arms, settings, checker_sha, retries, *, include_extra=
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["published", "execute"])
-    for name in ("pairs", "prompts", "baseline", "adapter", "out"):
+    for name in ("pairs", "prompts", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
+    for name in ("baseline", "adapter", "coder-next"):
+        parser.add_argument("--" + name, type=Path)
     parser.add_argument("--statement-only", type=Path, help="paired Codeforces generations with solution hidden")
     parser.add_argument("--retries", type=int, default=2)
     parser.add_argument("--include-extra", action="store_true", help="Also score nine post hoc AtCoder tasks")
@@ -290,7 +294,14 @@ def main():
     pairs = read_pairs(args.pairs, args.prompts)
     prompt_sha = judge.file_digest(args.prompts)
     metadata, arms = {}, {}
-    for arm, path in (("base", args.baseline), ("adapter", args.adapter)):
+    if args.coder_next:
+        require(args.mode == "execute" and not (args.baseline or args.adapter or args.statement_only),
+                "Coder Next must be judged separately from local model samples")
+        sources = [("coder_next", args.coder_next)]
+    else:
+        require(args.baseline and args.adapter, "Both --baseline and --adapter are required")
+        sources = [("base", args.baseline), ("adapter", args.adapter)]
+    for arm, path in sources:
         metadata[arm], arms[arm] = read_arm(path, arm, pairs, prompt_sha)
     if args.statement_only:
         require(args.mode == "execute" and all(p["problem_id"].startswith("CF-") for p in pairs.values()),

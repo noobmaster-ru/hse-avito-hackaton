@@ -22,6 +22,7 @@ import judge
 HERE = Path(__file__).resolve().parent
 STUDY = HERE / "study"
 ARMS = {"atcoder": ["base", "adapter"], "codeforces": ["base", "adapter", "adapter_statement_only"]}
+NEXT_ARMS = {ds: ["coder_next"] for ds in ARMS}
 EVENT = "counterexample-judge-v1"
 
 
@@ -33,8 +34,8 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def filenames():
-    for dataset, arms in ARMS.items():
+def filenames(groups=ARMS):
+    for dataset, arms in groups.items():
         for name in ("test_prompts.jsonl", "test_pairs.jsonl"):
             yield f"{dataset}/{name}"
         for arm in arms:
@@ -64,10 +65,26 @@ def packet_from_zip(archive):
     return {k: v.decode() for k, v in blobs.items()}
 
 
+def projection(root, samples):
+    """Use the exact original programs and messages, paired with the remote samples only."""
+    data = {}
+    for name in filenames(NEXT_ARMS):
+        path = (samples if name.startswith("samples/") else root) / name
+        data[name] = path.read_bytes().decode()
+    return data
+
+
 def validate(files):
-    bs.require(set(files) == set(filenames()), "Wrong set of inputs")
+    groups = NEXT_ARMS if set(files) == set(filenames(NEXT_ARMS)) else ARMS
+    bs.require(set(files) == set(filenames(groups)), "Wrong set of inputs")
+    registry = read(STUDY / "frozen.json")["evaluation_files"]
+    if groups == NEXT_ARMS:
+        outputs = read(STUDY / "frozen_next.json")["evaluation_files"]
+        bs.require(set(outputs) == {n for n in files if n.startswith("samples/")}, "Invalid remote manifest")
+        registry = {**{k: v for k, v in registry.items() if not k.startswith("samples/")}, **outputs}
     fingerprints = {p: digest(data.encode()) for p, data in files.items()}
-    bs.require(fingerprints == read(STUDY / "frozen.json")["evaluation_files"], "Unexpected evaluation bytes")
+    bs.require(fingerprints == registry, "Unexpected evaluation bytes")
+    return groups
 
 
 def pack(files):
@@ -88,16 +105,17 @@ def unpack(event_path, folder):
     raw = z.decompress(base64.b64decode(packet, validate=True), max_length=2*1024**2)
     bs.require(z.eof and not z.unused_data, "Oversized or concatenated input")
     files = json.loads(raw)
-    validate(files)
+    groups = validate(files)
     folder.mkdir(mode=0o700, parents=True, exist_ok=False)
-    for name in filenames():
+    for name in filenames(groups):
         path = folder / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(files[name].encode())
+    return groups
 
 
-def check_inputs(source):
-    for platform, arms in ARMS.items():
+def check_inputs(source, groups=ARMS):
+    for platform, arms in groups.items():
         pairs = bs.read_pairs(source/platform/"test_pairs.jsonl", source/platform/"test_prompts.jsonl")
         fingerprint = judge.file_digest(source/platform/"test_prompts.jsonl")
         metadata = {}
@@ -107,12 +125,12 @@ def check_inputs(source):
         bs.check_comparison(metadata)
 
 
-def record(out, platform):
+def record(out, platform, groups=ARMS):
     """Release only verdicts, runtimes, hashes and anonymous pair identifiers."""
     summary = read(out/"summary.json")
     summary.pop("examples", None)
     rows = []
-    for arm in ARMS[platform]:
+    for arm in groups[platform]:
         for row in judge.records(out/(arm+".scored.jsonl")):
             item = {key: row[key] for key in ("attempt", "verdict", "model", "problem_id", "seed")}
             item["pair_sha256"] = bs.text_digest(row["pair_id"])
@@ -137,20 +155,22 @@ def execute(event_path, dest):
     result = {"runtime": settings["image"], "platforms": {}}
     with tempfile.TemporaryDirectory(prefix="qwen-eval-") as work:
         source = Path(work)/"input"
-        unpack(event_path, source)
-        check_inputs(source)
-        for ds, arms in ARMS.items():
+        groups = unpack(event_path, source)
+        check_inputs(source, groups)
+        for ds, arms in groups.items():
             output = Path(work)/("score-"+ds)
             samples = source/"samples"/ds
-            flags = (["--include-extra"] if ds == "atcoder" else
-                     ["--statement-only", str(samples/"adapter_statement_only.jsonl")])
+            flags = ["--include-extra"] if ds == "atcoder" else []
+            options = {"base": "--baseline", "adapter": "--adapter", "adapter_statement_only": "--statement-only",
+                       "coder_next": "--coder-next"}
+            for arm in arms:
+                flags.extend([options[arm], str(samples/(arm+".jsonl"))])
             cmd = [sys.executable, "-BEs", str(HERE/"benchmark_score.py"), "execute",
                    "--pairs", str(source/ds/"test_pairs.jsonl"), "--prompts", str(source/ds/"test_prompts.jsonl"),
-                   "--baseline", str(samples/"base.jsonl"), "--adapter", str(samples/"adapter.jsonl"),
                    "--out", str(output), *flags]
             print("Scoring", ds, flush=True)
             subprocess.run(cmd, check=True)
-            result["platforms"][ds] = record(output, ds)
+            result["platforms"][ds] = record(output, ds, groups)
     dest.write_text(json.dumps(result, indent=2, allow_nan=False)+"\n")
     dest.chmod(0o644)
 
@@ -160,15 +180,17 @@ def main():
     parser.add_argument("mode", choices=["pack", "verify", "execute"])
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--next-samples", type=Path, help="directory with samples from openrouter_eval.py")
     args = parser.parse_args()
     bs.require(not args.output.resolve().is_relative_to(HERE.parents[2]), "Write evidence outside Git")
     if args.mode == "pack":
-        event = pack(packet_from_zip(args.source))
+        data = (projection(args.source, args.next_samples) if args.next_samples else packet_from_zip(args.source))
+        event = pack(data)
         with args.output.open("x") as f:
             json.dump(event, f)
     elif args.mode == "verify":
-        unpack(args.source, args.output)
-        check_inputs(args.output)
+        groups = unpack(args.source, args.output)
+        check_inputs(args.output, groups)
     else:
         execute(args.source, args.output)
 

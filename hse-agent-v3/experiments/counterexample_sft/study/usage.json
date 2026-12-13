@@ -1,0 +1,44 @@
+{
+  "model": "qwen/qwen3-coder-next",
+  "provider": {
+    "only": [
+      "parasail"
+    ],
+    "allow_fallbacks": false,
+    "quantizations": [
+      "bf16"
+    ],
+    "require_parameters": true,
+    "data_collection": "deny",
+    "max_price": {
+      "prompt": 0.12,
+      "completion": 0.8,
+      "request": 0
+    }
+  },
+  "generation": {
+    "attempts": 5,
+    "max_tokens": 256,
+    "temperature": 0.7,
+    "top_p": 0.95
+  },
+  "by_platform": {
+    "atcoder": {
+      "responses": 240,
+      "cost_usd": "0.01196880",
+      "truncated": 0,
+      "input": 87740,
+      "output": 2232,
+      "cached": 6912
+    },
+    "codeforces": {
+      "responses": 135,
+      "cost_usd": "0.01465240",
+      "truncated": 11,
+      "input": 110170,
+      "output": 5102,
+      "cached": 52992
+    }
+  },
+  "physical_requests": 376
+}
