@@ -1,0 +1,19 @@
+{
+  "archive_sha256": "c96505942e6c3a9abf36cebfe0d2bb90ffe9e9e5bd8f82fc641e8a3c661413e0",
+  "evaluation_files": {
+    "atcoder/test_pairs.jsonl": "22c145d759523afbac6d6af73030e7cb0bb073d29ba782b01116f16036ec7dd8",
+    "atcoder/test_prompts.jsonl": "12004df92eec6fbb2505806d655c67c080cbbada31fc34f3b14e534b7eb91c26",
+    "codeforces/test_pairs.jsonl": "1064719ee24cc24192fa56abc141a98be4c65ca7fdbd9bddcb3ebd2fabc2d12b",
+    "codeforces/test_prompts.jsonl": "d6a7ef34094a0d6e9d1ad82e852bd37c352bd4036151a81e79f0a9113e0dfe2f",
+    "samples/atcoder/adapter.jsonl": "27aea516bde26a7ce1f996110173a2293f1803a52b788341c069d0e49469303b",
+    "samples/atcoder/adapter.jsonl.meta.json": "2dfafe6de86739022a29011c832551bae6fc1791d1f1a66f18d11a22300488de",
+    "samples/atcoder/base.jsonl": "129c59f6e2ccb1124d2acff7fb69f2e79f63436ee482ba7cef2d5b45af169392",
+    "samples/atcoder/base.jsonl.meta.json": "500a1045033715e6ba23c629786fa219c19153cf63388aeb80b43a99f85f2929",
+    "samples/codeforces/adapter.jsonl": "8f668a3bb6594c2edf4c79e9e0617ec14fafc6654d974d5567df98b92c5210e3",
+    "samples/codeforces/adapter.jsonl.meta.json": "c602c38a2b59631200da1a45b6a46ff754b169241050a0eeba763cb7fac80765",
+    "samples/codeforces/adapter_statement_only.jsonl": "164da365a3ff5d831cc7a8440dfa9fe0123a1a702b00e4653f5b5f81f6379256",
+    "samples/codeforces/adapter_statement_only.jsonl.meta.json": "46d350ab06a62ab95fac3bd137b895b6d36fd589b99a197ae9b3c14c9d8213d5",
+    "samples/codeforces/base.jsonl": "cf902dbf8eaaa78b44e3d69eb043f928ec3756b66b836f2e095fb6d221b37a9c",
+    "samples/codeforces/base.jsonl.meta.json": "bb02a158ce4284ebd94849dbcd4b8a56eeee5f402f1d64364b064e26a06d5150"
+  }
+}

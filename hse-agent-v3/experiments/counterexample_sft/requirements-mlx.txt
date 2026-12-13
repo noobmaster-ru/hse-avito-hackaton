@@ -1,0 +1,6 @@
+# Apple Silicon, Python 3.11 or 3.12
+mlx==0.29.2
+mlx-lm==0.28.3
+transformers==4.57.1
+huggingface-hub==0.35.3
+numpy==2.2.6
