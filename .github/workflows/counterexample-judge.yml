@@ -22,7 +22,11 @@ jobs:
       - name: Build isolated worker
         run: |
           docker info --format 'cgroup {{.CgroupVersion}} / {{.Architecture}}'
-          docker build --tag hse-agent-v3:1 hse-agent-v3/sandbox
+          # The live Bookworm index no longer carries the old kernel headers.
+          cp -R hse-agent-v3/sandbox "$RUNNER_TEMP/worker"
+          sed -i 's/^linux-libc-dev=.*/linux-libc-dev/' "$RUNNER_TEMP/worker/packages.lock"
+          docker build --tag hse-agent-v3:1 "$RUNNER_TEMP/worker"
+          docker run --rm --network none --entrypoint dpkg-query hse-agent-v3:1 -W linux-libc-dev python3 g++
       - name: Check the sandbox with a synthetic known witness
         working-directory: hse-agent-v3
         run: sudo -n env V3_DOCKER_TESTS=1 /usr/bin/python3 -BEs -m unittest discover -s experiments/counterexample_sft -p test_judge.py -v
