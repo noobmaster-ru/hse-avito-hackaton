@@ -1,4 +1,4 @@
-"""Run two adapters in one weight pass. The model verifies every speculative token."""
+"""Run several adapters and an optional base in one weight pass. The model verifies every speculative token."""
 
 from pathlib import Path
 import argparse
@@ -65,7 +65,7 @@ def token_batch(core, xs, layer, caches, adapters):
     w = core.block(layer)
     for state in xs:
         x = state["hidden"]
-        adapter = adapters[state["arm"]].get(layer)
+        adapter = adapters.get(state["arm"], {}).get(layer)
         q, k, v = qkv(x, w, state["freq"], adapter)
         kv = torch.stack((k, v), 1).bfloat16()
         output = []
@@ -105,8 +105,11 @@ def setup(core, live, sizes, offsets, arms):
 
 
 @torch.inference_mode()
-def paired(core, rs, arms, folder):
-    order, lengths, split, adapters = prefill(core, rs, arms, folder)
+def paired(core, rs, arms, folder, *, checkpoint=None):
+    if checkpoint is None:
+        order, lengths, split, adapters = prefill(core, rs, arms, folder)
+    else:
+        order, lengths, split, adapters = checkpoint.prepare(core, rs, arms, folder)
     sizes = lengths.tolist()
     offsets = (lengths.cumsum(0) - lengths).tolist()
     caches = {a: cache_map(folder, a, split) for a in arms}
@@ -128,7 +131,7 @@ def paired(core, rs, arms, folder):
         for item, y in zip(group, start_tokens.tolist()):
             item["ids"].append(y)
         slots.extend(group)
-    iteration = 0
+    iteration = checkpoint.restore(slots) if checkpoint else 0
     while True:
         live = [r for r in slots if len(r["ids"]) < 256 and r["ids"][-1] != EOS]
         if not live:
@@ -154,6 +157,8 @@ def paired(core, rs, arms, folder):
                 else:
                     for layer, old in item["past"].items():
                         item["past"][layer] = old[:length]
+        if checkpoint and iteration % 10 == 0:
+            checkpoint.save(slots, iteration)
         if iteration == 1 or iteration % 5 == 0:
             log(
                 iteration,
