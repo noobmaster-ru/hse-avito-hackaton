@@ -62,6 +62,15 @@ class Interface(unittest.TestCase):
             self.assertNotIn("tool_calls", message)
             self.assertEqual(reason, "stop")
 
+    def test_depth_adapters(self):
+        for arm, step in (("one", 480), ("three", 160)):
+            folder, digest = checked_adapter(arm)
+            self.assertEqual(folder.name, "best")
+            self.assertEqual(len(digest), 64)
+            self.assertEqual(json.loads((folder.parent / "history.json").read_bytes())["best_step"], step)
+        with self.assertRaises(ValueError):
+            checked_adapter("last")
+
     def test_first_adapter(self):
         self.assertEqual(len(checked_adapter("adapter")[1]), 64)
 

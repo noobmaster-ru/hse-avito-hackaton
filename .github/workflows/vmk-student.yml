@@ -5,7 +5,7 @@ on:
       adapter:
         description: Published adapter to serve on loopback
         type: choice
-        options: [adapter, sft, grpo, both]
+        options: [adapter, sft, grpo, both, one, three, depth]
         default: adapter
         required: true
 permissions:
@@ -50,7 +50,8 @@ jobs:
         run: |
           case "$SELECTED" in
             both) arms="sft grpo" ;;
-            adapter|sft|grpo) arms="$SELECTED" ;;
+            depth) arms="one three" ;;
+            adapter|sft|grpo|one|three) arms="$SELECTED" ;;
             *) exit 1 ;;
           esac
           status=0

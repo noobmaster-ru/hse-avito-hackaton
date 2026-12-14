@@ -35,6 +35,8 @@ def digest(path):
 def adapter_path(arm):
     if arm == "adapter":
         return HERE.parent / "study" / "adapter"
+    if arm in {"one", "three"}:
+        return HERE.parent / "phase3" / "results" / arm / "best"
     if arm not in {"sft", "grpo"}:
         raise ValueError("Unknown adapter")
     return HERE / "results" / arm
@@ -46,6 +48,27 @@ def checked_adapter(arm):
     value = digest(folder / "adapter_model.safetensors")
     if arm == "adapter":
         expected = "8b6881bb8b7ae7afe0a8a3f7db3faa5be89d7e6bd98436b0ae8c19c1faa63b16"
+    elif arm in {"one", "three"}:
+        report = json.loads((folder.parent / "history.json").read_bytes())
+        cfg = json.loads((folder / "adapter_config.json").read_bytes())
+        layers = [35] if arm == "one" else [33, 34, 35]
+        if not (
+            report["complete"]
+            and report["config"]["arm"] == arm
+            and report["config"]["layers"] == cfg["layers_to_transform"] == layers
+            and cfg["r"] == 8
+            and cfg["lora_alpha"] == 16
+            and sorted(cfg["target_modules"]) == ["k_proj", "o_proj", "q_proj", "v_proj"]
+        ):
+            raise ValueError("Unexpected depth adapter configuration")
+        expected = report["sha256"]
+        frozen = HERE.parent / "phase3" / "generations.json"
+        if frozen.is_file():
+            entry = json.loads(frozen.read_bytes())["protocol"]["adapters"][arm]
+            if entry["weights_sha256"] != value or entry["config_sha256"] != digest(
+                folder / "adapter_config.json"
+            ):
+                raise ValueError("Published depth adapter changed")
     else:
         metrics = json.loads((folder.parent / (arm + "_metrics.json")).read_bytes())
         expected = metrics["conditions"][-1]["sha256"] if arm == "sft" else metrics["sha256"]
@@ -246,7 +269,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("model", type=Path)
-    cli.add_argument("--arm", choices=["adapter", "sft", "grpo"], required=True)
+    cli.add_argument("--arm", choices=["adapter", "sft", "grpo", "one", "three"], required=True)
     cli.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     cli.add_argument("--seed", type=int, default=20261208)
     args = cli.parse_args()

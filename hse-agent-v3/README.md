@@ -54,4 +54,4 @@ V3_DOCKER_TESTS=1 python3 -m unittest discover -s tests -v
 
 ## Локальный агент с LoRA
 
-Экспериментальный профиль `--llm local-qwen3b` рассчитан на одну Qwen2.5-Coder-3B-Instruct с адаптером. Выбранная модель ведёт весь поиск. Удалённые маршруты хакатона сохранены. [Подключение адаптера и учёт запросов](docs/EXPERIMENTS.md#локальная-qwen-с-lora).
+Экспериментальный профиль `--llm local-qwen3b` рассчитан на одну Qwen2.5-Coder-3B-Instruct с адаптером. Выбранная модель ведёт весь поиск. У сервера также есть режимы `--arm one` и `--arm three` для [адаптеров QKVO](experiments/counterexample_sft/phase3/results). Удалённые маршруты хакатона сохранены. [Подключение адаптера и учёт запросов](docs/EXPERIMENTS.md#локальная-qwen-с-lora).
