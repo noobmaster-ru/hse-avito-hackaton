@@ -86,13 +86,16 @@ def reward_rows(tasks, runs):
     must({x["index"] for x in runs} == set(SIZES))
     for run in runs:
         t = tasks[run["index"]]
-        must(fingerprint(t) == run["task_sha256"] and sorted(run["keys"]) == sorted(domain(run["index"])))
+        table = domain(run["index"])
+        keys = list(dict.fromkeys([x.strip() for _, x, _ in t["tests"]] + list(table)))
+        must(fingerprint(t) == run["task_sha256"] and sorted(keys) == sorted(table))
+        must(run.get("keys", keys) == keys)
         for rec in run["chosen"]:
             src = dict(t["bugs"])[rec["program"]]
             must(sha(src) == rec["code_sha256"])
             labels = check(rec["checks"])
-            must(sorted(labels) == list(range(len(run["keys"]))))
-            rewards = {x: int(labels[i][0] == "wa") for i, x in enumerate(run["keys"])}
+            must(sorted(labels) == list(range(len(keys))))
+            rewards = {x: int(labels[i][0] == "wa") for i, x in enumerate(keys)}
             must(set(rewards.values()) == {0, 1} and {x[0] for x in labels.values()} == {"ok", "wa"})
             yield dict(
                 task=run["index"],
@@ -169,6 +172,8 @@ def main():
     evidence = sources(args.evidence) if args.evidence else json.loads(gzip.decompress(EVIDENCE.read_bytes()))
     results, stats = assemble(json.loads(args.tasks.read_bytes()), evidence, args.verified)
     if args.evidence:
+        for run in evidence["rewards"]:
+            run.pop("keys")
         EVIDENCE.write_bytes(gzip.compress(canonical(evidence).encode(), mtime=0))
         (HERE / "dataset.json").write_text(json.dumps(stats, indent=2, sort_keys=True) + "\n")
     else:

@@ -16,7 +16,7 @@ Qwen3-Coder-Next с фиксированными весами предлагал
 
 [Блокнот Colab](https://colab.research.google.com/github/noobmaster-ru/hse-avito-hackaton/blob/main/hse-agent-v3/experiments/counterexample_sft/study/Qwen_TrickyBugs_train_T4.ipynb) · [Адаптер и лицензия](hse-agent-v3/experiments/counterexample_sft/study/adapter) · [Данные и воспроизведение](hse-agent-v3/experiments/counterexample_sft/README.md)
 
-## Сравнение моделей без инструментов
+## Первое сравнение моделей без инструментов
 
 Каждая модель получила одни и те же 75 программ и по пять попыток без обратной связи. **Success@k** показывает, для скольких программ среди первых k попыток нашёлся допустимый вход, на котором программа штатно завершилась и выдала неверный ответ. Недопустимый вход расходует попытку.
 
@@ -35,3 +35,11 @@ Qwen3-Coder-Next с фиксированными весами предлагал
 ```bash
 python3 hse-agent-v3/experiments/counterexample_sft/study/analyze.py --check
 ```
+
+## Повторное сравнение и CodeContests+
+
+Во втором эксперименте убрали примеры из запросов, запретили копировать готовый тест и уточнили формат Codeforces. Для Qwen3-Coder-Next при том же провайдере и бюджете **Success@5 вырос с 6 до 18 из 75 программ**. Изменение целиком пришлось на AtCoder. На Codeforces результат сохранился на уровне 5 из 27. Это показывает, насколько выбор промпта влиял на первое сравнение.
+
+Для нового обучения собрали 7 724 подтверждённые пары из 66 задач и отдельно 1 274 валидационные пары из 10 задач. Ещё четыре задачи с конечным набором входов выделены для группового обучения с автоматической наградой. В агент добавлен профиль `local-qwen3b`. В нём одна локальная модель ведёт поиск и предлагает тест по коду открытого решения.
+
+[Протокол и воспроизведение](hse-agent-v3/experiments/counterexample_sft/phase2/README.md) · [Новые метрики](hse-agent-v3/experiments/counterexample_sft/phase2/metrics.json) · [Подключение LoRA к агенту](hse-agent-v3/docs/EXPERIMENTS.md#локальная-qwen-с-lora)

@@ -1,0 +1,215 @@
+{
+  "atcoder": {
+    "counts": {
+      "coder_next": {
+        "at1": 5,
+        "at5": 13,
+        "attempts": 240,
+        "duplicate": 101,
+        "n": 48,
+        "outcomes": {
+          "invalid_input": 32,
+          "match": 182,
+          "wrong_answer": 26
+        },
+        "public": 22,
+        "valid": 208
+      },
+      "v1_adapter": {
+        "at1": 3,
+        "at5": 16,
+        "attempts": 240,
+        "duplicate": 3,
+        "n": 48,
+        "outcomes": {
+          "invalid_input": 73,
+          "match": 143,
+          "wrong_answer": 24
+        },
+        "public": 4,
+        "valid": 167
+      },
+      "v1_base": {
+        "at1": 1,
+        "at5": 12,
+        "attempts": 240,
+        "duplicate": 18,
+        "n": 48,
+        "outcomes": {
+          "invalid_input": 50,
+          "match": 174,
+          "wrong_answer": 16
+        },
+        "public": 13,
+        "valid": 190
+      },
+      "v1_coder_next": {
+        "at1": 0,
+        "at5": 1,
+        "attempts": 240,
+        "duplicate": 133,
+        "n": 48,
+        "outcomes": {
+          "invalid_input": 6,
+          "match": 232,
+          "wrong_answer": 2
+        },
+        "public": 140,
+        "valid": 234
+      }
+    },
+    "paired": {
+      "v1_coder_next_to_coder_next": {
+        "delta_pp": 25.0,
+        "losses": 0,
+        "paired_task_ci95_pp": [
+          11.32,
+          40.0
+        ],
+        "wins": 12
+      }
+    }
+  },
+  "codeforces": {
+    "counts": {
+      "coder_next": {
+        "at1": 1,
+        "at5": 5,
+        "attempts": 135,
+        "duplicate": 32,
+        "n": 27,
+        "outcomes": {
+          "invalid_input": 62,
+          "match": 64,
+          "wrong_answer": 9
+        },
+        "public": 0,
+        "valid": 73
+      },
+      "v1_adapter": {
+        "at1": 1,
+        "at5": 4,
+        "attempts": 135,
+        "duplicate": 1,
+        "n": 27,
+        "outcomes": {
+          "invalid_input": 116,
+          "match": 14,
+          "wrong_answer": 5
+        },
+        "public": 3,
+        "valid": 19
+      },
+      "v1_base": {
+        "at1": 0,
+        "at5": 4,
+        "attempts": 135,
+        "duplicate": 4,
+        "n": 27,
+        "outcomes": {
+          "invalid_input": 104,
+          "match": 27,
+          "wrong_answer": 4
+        },
+        "public": 4,
+        "valid": 31
+      },
+      "v1_coder_next": {
+        "at1": 1,
+        "at5": 5,
+        "attempts": 135,
+        "duplicate": 41,
+        "n": 27,
+        "outcomes": {
+          "invalid_input": 83,
+          "match": 46,
+          "wrong_answer": 6
+        },
+        "public": 12,
+        "valid": 52
+      }
+    },
+    "paired": {
+      "v1_coder_next_to_coder_next": {
+        "delta_pp": 0.0,
+        "losses": 2,
+        "paired_task_ci95_pp": [
+          -14.81,
+          14.81
+        ],
+        "wins": 2
+      }
+    }
+  },
+  "pooled": {
+    "counts": {
+      "coder_next": {
+        "at1": 6,
+        "at5": 18,
+        "attempts": 375,
+        "duplicate": 133,
+        "n": 75,
+        "outcomes": {
+          "invalid_input": 94,
+          "match": 246,
+          "wrong_answer": 35
+        },
+        "public": 22,
+        "valid": 281
+      },
+      "v1_adapter": {
+        "at1": 4,
+        "at5": 20,
+        "attempts": 375,
+        "duplicate": 4,
+        "n": 75,
+        "outcomes": {
+          "invalid_input": 189,
+          "match": 157,
+          "wrong_answer": 29
+        },
+        "public": 7,
+        "valid": 186
+      },
+      "v1_base": {
+        "at1": 1,
+        "at5": 16,
+        "attempts": 375,
+        "duplicate": 22,
+        "n": 75,
+        "outcomes": {
+          "invalid_input": 154,
+          "match": 201,
+          "wrong_answer": 20
+        },
+        "public": 17,
+        "valid": 221
+      },
+      "v1_coder_next": {
+        "at1": 1,
+        "at5": 6,
+        "attempts": 375,
+        "duplicate": 174,
+        "n": 75,
+        "outcomes": {
+          "invalid_input": 89,
+          "match": 278,
+          "wrong_answer": 8
+        },
+        "public": 152,
+        "valid": 286
+      }
+    },
+    "paired": {
+      "v1_coder_next_to_coder_next": {
+        "delta_pp": 16.0,
+        "losses": 2,
+        "paired_task_ci95_pp": [
+          5.56,
+          26.67
+        ],
+        "wins": 14
+      }
+    }
+  }
+}

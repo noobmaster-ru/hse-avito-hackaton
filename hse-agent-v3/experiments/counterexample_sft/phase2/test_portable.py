@@ -144,6 +144,53 @@ class TestCPU(unittest.TestCase):
             loaded = m.load_adapter(root)[35]
             torch.testing.assert_close(fit.answer_hidden(self.w, loaded, data), out)
 
+    def test_group_policy(self):
+        import grpo
+
+        self.assertTrue(torch.equal(grpo.advantages([1, 1]), torch.zeros(2)))
+        adv = grpo.advantages([-1, 1])
+        new = torch.tensor([-2.0, -2.0], requires_grad=True)
+        old = new.detach()
+        loss, kl, clip = grpo.loss_terms(new, old, adv)
+        loss.mean().backward()
+        self.assertLess(float(new.grad[1]), 0.0)
+        self.assertGreater(float(new.grad[0]), 0.0)
+        self.assertEqual(kl.tolist(), [0.0, 0.0])
+        self.assertEqual(clip.tolist(), [0.0, 0.0])
+        _, kl, clip = grpo.loss_terms(new.detach() + torch.tensor([-0.5, 0.5]), old, adv)
+        self.assertTrue((kl > 0).all())
+        self.assertEqual(clip.tolist(), [1.0, 1.0])
+        for x, y in [("A", 1), ("A\n", 1), ("B", 0), ("A\n\n", -1), (" A", -1)]:
+            self.assertEqual(grpo.reward(x, {"A": 1, "B": 0}), y)
+
+    def test_speculative(self):
+        import paired_decode as p
+        from tests.test_student import VARIANT, STATEMENT
+        from harness.student import direct_messages
+        from replay import SYSTEM
+
+        self.assertEqual(direct_messages(STATEMENT.decode(), VARIANT)[0]["content"], SYSTEM)
+        self.assertEqual(p.accept([1, 2, 1], [1, 2, 3, 4]), [1, 2, 3])
+        self.assertEqual(p.accept([1, 2, 1], [1, 2, 1, 3]), [1, 2, 1, 3])
+        self.assertEqual(p.speculate([3, 5] * 4)[:4], [3, 5, 3, 5])
+        self.assertEqual(p.speculate([1] * 255), [])
+        for length in (1, 4, 13):
+            q = torch.randn(length, m.H, m.HD)
+            kv = torch.randn(11 + length, 2, m.G, m.HD)
+            result = p.branch(q, kv)
+            control = torch.cat(
+                [
+                    feat.attend(
+                        q[j : j + 1],
+                        kv[: 12 + j, 0],
+                        kv[: 12 + j, 1],
+                        torch.ones(1, 12 + j, dtype=torch.bool),
+                    )
+                    for j in range(length)
+                ]
+            )
+            torch.testing.assert_close(result, control, rtol=3e-5, atol=2e-5)
+
     def test_nucleus(self):
         logits = torch.randn(17, 3000)
         q = torch.rand(17)

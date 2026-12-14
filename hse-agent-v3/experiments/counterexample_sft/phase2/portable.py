@@ -115,6 +115,8 @@ def load_adapter(path):
 class Core:
     def __init__(self, path):
         self.path = path
+        if sha(path / "tokenizer.json") != "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539":
+            raise ValueError("Wrong tokenizer")
         self.tok = Tokenizer.from_file(str(path / "tokenizer.json"))
         self.weights = {}
         for i, expected in enumerate(SUMS, 1):
@@ -310,35 +312,39 @@ def run(core, root, out, arms):
     plan = prefill(core, rs, arms, folder)
     for name, path in arms.items():
         answers = decode(core, rs, name, folder, *plan)
-        for ds, queries in prompts.items():
-            dest = out / "samples" / ds
-            dest.mkdir(exist_ok=True, parents=True)
-            protocol = dict(
-                base=BASE,
-                revision=REV,
-                prompt_version="v2",
-                pairs_sha256=hashlib.sha256(encoded(queries)).hexdigest(),
-                generation=api.GEN,
-                seed=SEED,
-                quantization="BF16 weights, FP32 CPU calculations, BF16 KV",
-                sampler="sorted nucleus inverse CDF CPU",
-                torch=str(torch.__version__),
-                batch=len(rs),
-            )
-            digest = api.fingerprint(protocol)
-            meta = dict(
-                model=name,
-                protocol_sha256=digest,
-                protocol=protocol,
-                adapter_sha256=sha(path / "adapter_model.safetensors") if path else None,
-            )
-            ids = {r["pair_id"] for r in queries}
-            sub = [dict(r, protocol_sha256=digest) for r in answers if r["pair_id"] in ids]
-            if len(sub) != 5 * len(queries):
-                raise ValueError("Missing attempts")
-            (dest / (name + ".jsonl")).write_bytes(encoded(sub))
-            (dest / (name + ".jsonl.meta.json")).write_text(json.dumps(meta))
-            log(ds, name, len(sub), "complete", sum(r["eos"] for r in sub))
+        save_answers(out, prompts, answers, name, path, len(rs))
+
+
+def save_answers(out, prompts, answers, name, path, batch, mode="sorted nucleus inverse CDF CPU"):
+    for ds, queries in prompts.items():
+        dest = out / "samples" / ds
+        dest.mkdir(exist_ok=True, parents=True)
+        protocol = dict(
+            base=BASE,
+            revision=REV,
+            prompt_version="v2",
+            pairs_sha256=hashlib.sha256(encoded(queries)).hexdigest(),
+            generation=api.GEN,
+            seed=SEED,
+            quantization="BF16 weights, FP32 CPU calculations, BF16 KV",
+            sampler=mode,
+            torch=str(torch.__version__),
+            batch=batch,
+        )
+        digest = api.fingerprint(protocol)
+        meta = dict(
+            model=name,
+            protocol_sha256=digest,
+            protocol=protocol,
+            adapter_sha256=sha(path / "adapter_model.safetensors") if path else None,
+        )
+        ids = {r["pair_id"] for r in queries}
+        sub = [dict(r, protocol_sha256=digest) for r in answers if r["pair_id"] in ids]
+        if len(sub) != 5 * len(queries):
+            raise ValueError("Missing attempts")
+        (dest / (name + ".jsonl")).write_bytes(encoded(sub))
+        (dest / (name + ".jsonl.meta.json")).write_text(json.dumps(meta))
+        log(ds, name, len(sub), "complete", sum(r["eos"] for r in sub))
 
 
 if __name__ == "__main__":
