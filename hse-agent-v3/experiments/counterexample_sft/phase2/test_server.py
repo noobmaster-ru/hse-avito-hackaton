@@ -77,7 +77,20 @@ def probe(arm):
         ok = fn["name"] == "check_contract" and json.loads(fn["arguments"]) == {}
     except (ValueError, TypeError):
         ok = False
-    print(json.dumps(dict(arm=arm, native_call=ok, reason=response.finish_reason, usage=response.usage)))
+    # This request always contains only the fixed synthetic tool, no user problem.
+    print(
+        json.dumps(
+            dict(
+                arm=arm,
+                native_call=ok,
+                reason=response.finish_reason,
+                usage=response.usage,
+                diagnostic=None if ok else (response.text or "")[:320],
+            )
+        )
+    )
+    if not ok:
+        raise SystemExit("Synthetic native call was missing or malformed")
 
 
 if __name__ == "__main__":
