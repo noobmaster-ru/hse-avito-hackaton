@@ -2,6 +2,8 @@
 
 from pathlib import Path
 import tempfile
+from hashlib import sha256
+import re
 import time
 import json
 import os
@@ -109,6 +111,19 @@ class TestStudent(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv("V3_DOCKER_TESTS") == "1", "requires a Linux sandbox")
     def test_linux(self):
+        self.linux_letters()
+
+    @unittest.skipUnless(
+        os.getenv("V3_DOCKER_TESTS") == "1" and os.getenv("VMK_LIVE_ARM"),
+        "requires an explicitly selected local adapter on the dedicated runner",
+    )
+    def test_live_proposal(self):
+        from experiments.counterexample_sft.phase2.student_server import checked_adapter
+
+        _, digest = checked_adapter(os.environ["VMK_LIVE_ARM"])
+        self.linux_letters(digest)
+
+    def linux_letters(self, digest=None):
         folder = self.root / "letters"
         folder.mkdir()
         (folder / "statement.md").write_bytes(STATEMENT)
@@ -117,18 +132,60 @@ class TestStudent(unittest.TestCase):
         task = TaskSet.load(folder, {})
         contract = GeneratedContract()
         trace = Trace("student", self.root, self.cfg)
-        deadline = time.monotonic() + 120
+        deadline = time.monotonic() + (480 if digest else 120)
         provider = scripted_provider()
         scripted = list(provider.items)[:4]
-        provider = QueueProvider(*scripted, raw("xx\n"))
+        if digest:
+            self.opts.update(timeout_seconds=400, max_wall_seconds=470)
+            service = select_transport(self.opts)
+
+            class WithLiveProposal(QueueProvider):
+                def complete(this, request):
+                    if len(this.requests) < 4:
+                        return super().complete(request)
+                    self.assertNotIn("tools", request)
+                    self.assertEqual(request["messages"], direct_messages(STATEMENT.decode(), VARIANT))
+                    this.requests.append(request)
+                    reply = service.complete(request)
+                    self.assertEqual(reply.envelope["adapter_sha256"], digest)
+                    this.proposal = reply.text
+                    return reply
+
+            provider = WithLiveProposal(*scripted)
+        else:
+            provider = QueueProvider(*scripted, raw("xx\n"))
         with ExperimentEngine(
             task, self.cfg, Artifacts(self.root), trace, contract=contract, deadline=deadline
         ) as engine:
             tools = ExperimentTools(engine, self.cfg, contract, deadline)
             with tools.helpers:
                 stats = run_agent(tools, max_calls=5, provider=provider, model_config=self.opts)
-            self.assertEqual(stats["adapter_proposals"], 1)
+            self.assertEqual(stats["provider_errors"], 0, stats)
+            self.assertEqual(stats["adapter_proposals"], 1, stats)
             self.assertEqual(stats["tool_calls"], 4)
             self.assertEqual(stats["llm_calls"], 5)
-            self.assertEqual(engine.solutions[NAME]["failure_type"], "wrong_answer")
-            self.assertEqual((self.root / engine.solutions[NAME]["artifact"]).read_bytes(), b"xx\n")
+            text = provider.proposal if digest else "xx\n"
+            record = json.loads((self.root / "agent/calls/005/proposal.json").read_bytes())
+            self.assertEqual(record["stdin_sha256"], sha256(text.encode()).hexdigest())
+            valid = bool(re.fullmatch(r"[a-z]{1,32}(?:\r?\n)?", text))
+            hit = valid and text.count("x") > 1
+            result = engine.solutions[NAME]
+            self.assertEqual(result["failure_type"], "wrong_answer" if hit else None)
+            if hit:
+                self.assertEqual((self.root / result["artifact"]).read_bytes(), text.encode())
+            if digest:
+                print(
+                    json.dumps(
+                        dict(
+                            arm=os.environ["VMK_LIVE_ARM"],
+                            adapter=digest,
+                            synthetic=True,
+                            calls=stats["llm_calls"],
+                            scripted=4,
+                            generated=1,
+                            stdin_sha256=record["stdin_sha256"],
+                            valid=valid,
+                            hit=hit,
+                        )
+                    )
+                )

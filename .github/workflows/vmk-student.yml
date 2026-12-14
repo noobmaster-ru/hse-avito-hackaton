@@ -1,0 +1,73 @@
+name: Test the local Qwen student with real weights
+on:
+  workflow_dispatch:
+    inputs:
+      adapter:
+        description: Published adapter to serve on loopback
+        type: choice
+        options: [adapter, sft, grpo, both]
+        default: adapter
+        required: true
+permissions:
+  contents: read
+jobs:
+  letters:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: hse-agent-v3
+    env:
+      STUDY: experiments/counterexample_sft/phase2
+      SELECTED: ${{ inputs.adapter }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the official model
+        run: |
+          mkdir -p "$RUNNER_TEMP/model"
+          python3 -BEs "$STUDY/student_server.py" --help
+          rev=488639f1ff808d1d3d0ba301aef8c11461451ec5
+          (cd "$STUDY" && python3 -BEs -c 'from student_server import FILES; [print(v,k) for k,v in FILES.items()]') > "$RUNNER_TEMP/sha256"
+          while read -r hash file; do
+            curl -fsSL --retry 3 --max-time 480 "https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/resolve/$rev/$file?download=true" -o "$RUNNER_TEMP/model/$file"
+          done < "$RUNNER_TEMP/sha256"
+          (cd "$RUNNER_TEMP/model" && sha256sum --check "$RUNNER_TEMP/sha256")
+      - name: Build the project sandbox and install the isolated CPU inference environment
+        run: |
+          docker build --tag hse-agent-v3:1 sandbox
+          python3 -m venv "$RUNNER_TEMP/inference"
+          pip="$RUNNER_TEMP/inference/bin/pip"
+          "$pip" install --only-binary=:all: torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          "$pip" install --only-binary=:all: transformers==4.57.3 peft==0.17.1
+      - name: Check the real adapter proposal in a fresh synthetic session
+        env:
+          HF_HUB_OFFLINE: '1'
+          OMP_NUM_THREADS: '4'
+          TOKENIZERS_PARALLELISM: 'false'
+        run: |
+          case "$SELECTED" in
+            both) arms="sft grpo" ;;
+            adapter|sft|grpo) arms="$SELECTED" ;;
+            *) exit 1 ;;
+          esac
+          for arm in $arms; do
+            log="$RUNNER_TEMP/$arm.log"
+            "$RUNNER_TEMP/inference/bin/python" -BEs "$STUDY/student_server.py" "$RUNNER_TEMP/model" --arm "$arm" > "$log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true; cat "$log"' EXIT
+            for i in {1..120}; do
+              kill -0 "$pid"
+              if grep -q '^Serving local harness' "$log"; then break; fi
+              sleep 2
+            done
+            grep -q '^Serving local harness' "$log"
+            sudo -n env V3_DOCKER_TESTS=1 VMK_LIVE_ARM="$arm" /usr/bin/python3 -BEs -m unittest tests.test_student -v
+            python3 -BEs "$STUDY/test_server.py" --probe "$arm"
+            kill "$pid"
+            wait "$pid" || true
+            cat "$log"
+            trap - EXIT
+          done
