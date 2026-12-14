@@ -1,0 +1,51 @@
+{
+  "attempt_order_sha256": "3fadc1a21228adba6fcb258e5ded048067b59f70793a1a3dc9937396e397fbfd",
+  "count": 2225,
+  "order": [
+    "base",
+    "tricky",
+    "qv",
+    "one",
+    "three"
+  ],
+  "packet_sha256": "a71ac6525a07e4fb714ff2539457f0e7cd514a7d15367953b2d790abeb626b3e",
+  "predictions_sha256": "be8ba4295900b7f54e54eecbb73bf019f9f9815aac3fc8299156e4eeebe29bb0",
+  "protocol": {
+    "adapters": {
+      "base": null,
+      "one": {
+        "config_sha256": "06253b2d27e7bd546ed2b90650a2ad92a5dc4f663b023fa227f682ae4fe427dd",
+        "weights_sha256": "7cded62ea57482d2ade0bb0604713e6b1922fa0537d70c65db61a3de5eb588c8"
+      },
+      "qv": {
+        "config_sha256": "bf3533a4f0e47048160edecb9ce96371ff01603f604c268cf42ea0c2bde40d31",
+        "weights_sha256": "24a08556e106e997f6844e5edc85e720575318ef6f9e129d278bbddc10a9ac34"
+      },
+      "three": {
+        "config_sha256": "f502075c3de30585d1cfe3952294ce67db3358243b31e29bc98bc2b42bdd3f41",
+        "weights_sha256": "716ce7a87e2bca5171b9960867764377f28dc30798e03982215e0e68cf1e3f27"
+      },
+      "tricky": {
+        "config_sha256": "339c050e5910ae5055fc24b3feb7feb01d4cb38db7a5b3892071934912f203b2",
+        "weights_sha256": "8b6881bb8b7ae7afe0a8a3f7db3faa5be89d7e6bd98436b0ae8c19c1faa63b16"
+      }
+    },
+    "base": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "generation": {
+      "attempts": 5,
+      "max_tokens": 256,
+      "temperature": 0.7,
+      "top_p": 0.95
+    },
+    "holdout": {
+      "evidence_sha256": "40b0c4aced04d6960b25860bbc4f941c336725d851b539f26aee3f605b54cec8",
+      "programs": 89,
+      "prompts_sha256": "be1240e225836b667cd9f2f20310c1c281b20909b5f29adad675ccfd04b5b9eb",
+      "tasks": 45
+    },
+    "inference": "CPU FP32, BF16 checkpoint and KV, inverse CDF with verified suffix proposals",
+    "revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+    "seed": 20261208,
+    "torch": "2.15.0"
+  }
+}
