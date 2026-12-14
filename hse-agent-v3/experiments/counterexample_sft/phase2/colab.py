@@ -6,7 +6,7 @@ import hashlib
 import json
 import lzma
 from pathlib import Path
-from replay import prepare, encoded, HERE
+from replay import prepare, HERE
 
 STUDY = HERE.parent / "study"
 TEMPLATE = json.loads((STUDY / "Qwen_TrickyBugs_train_T4.ipynb").read_text())

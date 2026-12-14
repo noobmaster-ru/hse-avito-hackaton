@@ -1,0 +1,78 @@
+{
+  "atcoder/coder_next": {
+    "inputs_sha256": "d77819451196e65273fb83317819e9dd7f257d69bfaf9bdfc69d50f7f6316c75",
+    "metadata": {
+      "adapter_sha256": null,
+      "model": "coder_next",
+      "protocol": {
+        "base": "qwen/qwen3-coder-next",
+        "generation": {
+          "attempts": 5,
+          "max_tokens": 256,
+          "temperature": 0.7,
+          "top_p": 0.95
+        },
+        "pairs_sha256": "fdcbcf09d83789a2ea49c824e107e78257fa2bbd2b5419f3e6b7a24fda62e249",
+        "prompt_version": "v2",
+        "provider": {
+          "allow_fallbacks": false,
+          "data_collection": "deny",
+          "max_price": {
+            "completion": 0.8,
+            "prompt": 0.12,
+            "request": 0
+          },
+          "only": [
+            "parasail"
+          ],
+          "quantizations": [
+            "bf16"
+          ],
+          "require_parameters": true
+        },
+        "sampler": "OpenRouter chat/completions",
+        "seed": 20261208
+      },
+      "protocol_sha256": "446842b0c75f86818c2294700588e24c8cfa97f54c3320b9e1ec77162bfbc761"
+    },
+    "raw_sha256": "95938c9ea7a93b27c0f20310645e4d40e4170b9d9e7eb5357f48c6ee40d414b0"
+  },
+  "codeforces/coder_next": {
+    "inputs_sha256": "690d41edda734a3d1c0a6233f49afd45a074b77c0882e50d5f33c182d69b0f1b",
+    "metadata": {
+      "adapter_sha256": null,
+      "model": "coder_next",
+      "protocol": {
+        "base": "qwen/qwen3-coder-next",
+        "generation": {
+          "attempts": 5,
+          "max_tokens": 256,
+          "temperature": 0.7,
+          "top_p": 0.95
+        },
+        "pairs_sha256": "10d72c907f1215157449a670e8ca4814db828c75b855eea3fbf723c17aed9cfd",
+        "prompt_version": "v2",
+        "provider": {
+          "allow_fallbacks": false,
+          "data_collection": "deny",
+          "max_price": {
+            "completion": 0.8,
+            "prompt": 0.12,
+            "request": 0
+          },
+          "only": [
+            "parasail"
+          ],
+          "quantizations": [
+            "bf16"
+          ],
+          "require_parameters": true
+        },
+        "sampler": "OpenRouter chat/completions",
+        "seed": 20261208
+      },
+      "protocol_sha256": "0f7501f7a5b9f91f0e92f5a5c116a744472aa5c64da3820f87a6e4675425e8fe"
+    },
+    "raw_sha256": "4595802e7f6eb27a6d5b46ad39daa3a36d342e6a11345dd15827e6e543b46cdc"
+  }
+}

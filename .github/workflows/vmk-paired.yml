@@ -1,0 +1,38 @@
+name: Paired counterexample evaluation V2
+on:
+  repository_dispatch:
+    types: [paired-v2]
+permissions:
+  contents: read
+jobs:
+  judge:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      EXPERIMENT: hse-agent-v3/experiments/counterexample_sft
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check frozen input fingerprints
+        if: github.event_name == 'repository_dispatch'
+        run: python3 -BEs "$EXPERIMENT/phase2/evaluate.py" verify "$GITHUB_EVENT_PATH"
+      - name: Build isolated worker
+        run: |
+          docker info --format 'cgroup {{.CgroupVersion}} / {{.Architecture}}'
+          docker build --tag hse-agent-v3:1 hse-agent-v3/sandbox
+          docker run --rm --network none --entrypoint dpkg-query hse-agent-v3:1 -W linux-libc-dev python3 g++
+      - name: Check the sandbox with a synthetic known witness
+        working-directory: hse-agent-v3
+        run: sudo -n env V3_DOCKER_TESTS=1 /usr/bin/python3 -BEs -m unittest discover -s experiments/counterexample_sft -p test_judge.py -v
+      - name: Judge the approved sample set
+        if: github.event_name == 'repository_dispatch'
+        run: sudo -n /usr/bin/python3 -BEs "$EXPERIMENT/phase2/evaluate.py" judge "$GITHUB_EVENT_PATH" --out "$RUNNER_TEMP/verdicts.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name == 'repository_dispatch'
+        with:
+          name: v2-verdicts
+          path: ${{ runner.temp }}/verdicts.json
+          if-no-files-found: error
+          retention-days: 7
