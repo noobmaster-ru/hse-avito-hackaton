@@ -39,35 +39,48 @@
 
 ## Воспроизведение
 
-Для пересчёта итоговых таблиц достаточно Python 3.11+ и репозитория. Все команды этого раздела выполняются из каталога `phase2`. Для обучения добавьте PyTorch, tokenizers, safetensors и PyArrow. Версии вычислительной среды указываются в метаданных. Для работы с файлами выберите закрытый каталог вне Git.
+[Открыть обучение в Colab](https://colab.research.google.com/github/noobmaster-ru/hse-avito-hackaton/blob/main/hse-agent-v3/experiments/counterexample_sft/phase2/VMK_CodeContests_LoRA_GRPO.ipynb) · [Веса SFT](results/sft) · [Веса GRPO](results/grpo) · [Сверка после загрузки](results/validation.json)
+
+Блокнот использует CPU и не требует ключей API или личного архива. Он загружает код по закреплённому коммиту, данные и базовую модель по SHA-256. Обучение может занять несколько часов. Конкурсные программы в Colab не исполняются. Веса опубликованы для некоммерческого исследования. Условия использования приведены в каждом каталоге адаптера.
+
+### Пересчёт по опубликованным вердиктам
+
+Все команды выполняются из каталога `phase2`. Для пересчёта итоговых таблиц достаточно Python 3.11+ и репозитория. Тесты вычислений дополнительно требуют PyTorch, tokenizers и safetensors. Без них выполняются только проверки, которым хватает стандартной библиотеки.
 
 ```bash
 python3 -B metrics.py
-python3 -B -m unittest -v test_portable
+python3 -B -m unittest -v test_portable test_server
 ```
 
-Переменная `WORK` указывает на рабочий каталог. Папка `$WORK/verified` содержит данные первой оценки под контрольными суммами [frozen.json](../study/frozen.json). Их можно извлечь из оригинального архива повтора, как описано в [инструкции судьи](../README.md). Архив нужен для точного восстановления исходных программ и запросов. Из опубликованных хешей исходное содержимое не восстанавливается.
+### Обучение без архива оценки
+
+Для локального запуска задайте переменную `WORK` с путём к отдельному рабочему каталогу вне Git. Установите PyArrow, PyTorch, tokenizers и safetensors. Поместите в `$WORK/model` два файла весов safetensors и tokenizer.json из [закреплённой ревизии Qwen](https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/tree/488639f1ff808d1d3d0ba301aef8c11461451ec5). Не используйте каталоги результатов и кэша от другого эксперимента.
 
 ```bash
 rev=7b2a154ae94d502300c69b21fc91c3c023f27064
-curl -fsSL "https://huggingface.co/datasets/HexQuant/Code-Contests-Plus/resolve/$rev/ccplus_1x/part-00000-of-00020.parquet" -o "$WORK/part-00.parquet"
+curl -fsSL "https://huggingface.co/datasets/HexQuant/Code-Contests-Plus/resolve/$rev/ccplus_1x/part-00000-of-00020.parquet?download=true" -o "$WORK/part-00.parquet"
 python3 -B mining.py local "$WORK/part-00.parquet" "$WORK/tasks.json"
-python3 -B dataset.py "$WORK/tasks.json" "$WORK/verified" "$WORK/data"
-python3 -B replay.py --verified "$WORK/verified" --out "$WORK/next"
-python3 -B colab.py "$WORK/verified" "$WORK/vmk-replay-v2.ipynb"
-```
-
-Без `--run` скрипт повторного сравнения только планирует запросы и оценивает резерв. Сеть и оплата OpenRouter включаются явным флагом `--run` с переменной окружения `OPENROUTER_API_KEY`. Новый запуск может вернуть другие тексты. Ключ в блокнот не помещается.
-
-Локальные веса [Qwen2.5-Coder-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/tree/488639f1ff808d1d3d0ba301aef8c11461451ec5) должны находиться в `$WORK/model`. Достаточно двух частей safetensors и tokenizer.json. Вычисления на CPU могут занять несколько часов. Для другого запуска используйте отдельные выходные каталоги.
-
-```bash
-python3 -B portable.py "$WORK/model" "$WORK/verified" "$WORK/cpu"
+python3 -B dataset.py "$WORK/tasks.json" "$WORK/data"
 python3 -B features.py "$WORK/model" "$WORK/data" "$WORK/hidden"
 python3 -B fit.py "$WORK/model" "$WORK/hidden" "$WORK/trained"
 python3 -B grpo.py "$WORK/model" "$WORK/data" "$WORK/trained"
+python3 -B validate_weights.py "$WORK/model" "$WORK/hidden" "$WORK/trained" "$WORK/trained/validation.json"
+```
+
+[exclusions.json](exclusions.json) содержит хеши 23 нормализованных условий и 75 программ. По ним и проверенным меткам можно восстановить выборки. Мы сверили все три файла побайтово с данными исходного запуска. Если есть исходный архив, дополнительный аргумент между `tasks.json` и `data` указывает на каталог `verified` для встречной проверки хешей.
+
+### Повторная генерация для оценки
+
+Папка `$WORK/verified` содержит данные первой оценки под контрольными суммами [frozen.json](../study/frozen.json). Их можно извлечь из оригинального архива повтора, как описано в [инструкции судьи](../README.md). Для восстановления именно этих программ и запросов нужен архив. Они не входят в Git.
+
+```bash
+python3 -B replay.py --verified "$WORK/verified" --out "$WORK/next"
+python3 -B colab.py "$WORK/verified" "$WORK/vmk-replay-v2.ipynb"
+python3 -B portable.py "$WORK/model" "$WORK/verified" "$WORK/cpu"
 python3 -B paired_decode.py "$WORK/model" "$WORK/verified" "$WORK/post" "$WORK/trained"
 ```
+
+Без `--run` скрипт повторного сравнения только планирует запросы и оценивает резерв. Сеть и оплата OpenRouter включаются явным флагом `--run` с переменной окружения `OPENROUTER_API_KEY`. Новый запуск может вернуть другие тексты. Ключ в блокнот не помещается.
 
 Проверка новых генераций разделена на упаковку, исполнение и сверку. Для нового исследования используйте отдельную копию `v2.json` с новыми хешами. Скрипт запрещает заменять уже зафиксированную группу. Пример для пары новых адаптеров
 
