@@ -89,6 +89,58 @@
     },
     "raw_sha256": "95938c9ea7a93b27c0f20310645e4d40e4170b9d9e7eb5357f48c6ee40d414b0"
   },
+  "atcoder/grpo": {
+    "inputs_sha256": "6359f117f6dda3bf956acd352c9ecb9220eae31ed6906d025b5cd90499d39faf",
+    "metadata": {
+      "adapter_sha256": "6208b9371fc595eca9e9cfce688878edb17a09267d2c4453d7f7fd134c34c1c7",
+      "model": "grpo",
+      "protocol": {
+        "base": "Qwen/Qwen2.5-Coder-3B-Instruct",
+        "batch": 76,
+        "generation": {
+          "attempts": 5,
+          "max_tokens": 256,
+          "temperature": 0.7,
+          "top_p": 0.95
+        },
+        "pairs_sha256": "fdcbcf09d83789a2ea49c824e107e78257fa2bbd2b5419f3e6b7a24fda62e249",
+        "prompt_version": "v2",
+        "quantization": "BF16 weights, FP32 CPU calculations, BF16 KV",
+        "revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+        "sampler": "CPU sorted nucleus, verified suffix proposals",
+        "seed": 20261208,
+        "torch": "2.15.0"
+      },
+      "protocol_sha256": "b4b6b8681de758bc219f75a5af37f42571457ed8b7e5a15adf564ac173f0e54a"
+    },
+    "raw_sha256": "a68bc01d78ef70d60b4dd9f378cd4da2a6592f7a3b2cff1870462fd6732da706"
+  },
+  "atcoder/sft": {
+    "inputs_sha256": "9d990e41bd5738e87c730b2fa048fc853f3516aec3bdb17597e4401b0daf3bd7",
+    "metadata": {
+      "adapter_sha256": "24a08556e106e997f6844e5edc85e720575318ef6f9e129d278bbddc10a9ac34",
+      "model": "sft",
+      "protocol": {
+        "base": "Qwen/Qwen2.5-Coder-3B-Instruct",
+        "batch": 76,
+        "generation": {
+          "attempts": 5,
+          "max_tokens": 256,
+          "temperature": 0.7,
+          "top_p": 0.95
+        },
+        "pairs_sha256": "fdcbcf09d83789a2ea49c824e107e78257fa2bbd2b5419f3e6b7a24fda62e249",
+        "prompt_version": "v2",
+        "quantization": "BF16 weights, FP32 CPU calculations, BF16 KV",
+        "revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+        "sampler": "CPU sorted nucleus, verified suffix proposals",
+        "seed": 20261208,
+        "torch": "2.15.0"
+      },
+      "protocol_sha256": "b4b6b8681de758bc219f75a5af37f42571457ed8b7e5a15adf564ac173f0e54a"
+    },
+    "raw_sha256": "c8798b6e5e4b44cb281bec390da79f896331a5eedd240ee7c29957de1f54e54e"
+  },
   "codeforces/adapter": {
     "inputs_sha256": "d5991d1c260563f28bd1c2094e425a4200857b18b2ef7e34409469ad0a265528",
     "metadata": {
@@ -178,5 +230,57 @@
       "protocol_sha256": "0f7501f7a5b9f91f0e92f5a5c116a744472aa5c64da3820f87a6e4675425e8fe"
     },
     "raw_sha256": "4595802e7f6eb27a6d5b46ad39daa3a36d342e6a11345dd15827e6e543b46cdc"
+  },
+  "codeforces/grpo": {
+    "inputs_sha256": "78b93dd184099918986ec72cbcf0e12cc2a97c6fab29586dcc4ed311efe7c399",
+    "metadata": {
+      "adapter_sha256": "6208b9371fc595eca9e9cfce688878edb17a09267d2c4453d7f7fd134c34c1c7",
+      "model": "grpo",
+      "protocol": {
+        "base": "Qwen/Qwen2.5-Coder-3B-Instruct",
+        "batch": 76,
+        "generation": {
+          "attempts": 5,
+          "max_tokens": 256,
+          "temperature": 0.7,
+          "top_p": 0.95
+        },
+        "pairs_sha256": "10d72c907f1215157449a670e8ca4814db828c75b855eea3fbf723c17aed9cfd",
+        "prompt_version": "v2",
+        "quantization": "BF16 weights, FP32 CPU calculations, BF16 KV",
+        "revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+        "sampler": "CPU sorted nucleus, verified suffix proposals",
+        "seed": 20261208,
+        "torch": "2.15.0"
+      },
+      "protocol_sha256": "f054cb41eb2839cc5d754f3524534801607bdf761f2a7e93cdc1685bf0a78903"
+    },
+    "raw_sha256": "0df90fb826752131ff35e3fa5604df5488397e7680bf3de6443ada0af20d02b1"
+  },
+  "codeforces/sft": {
+    "inputs_sha256": "000e59ee0a0397a46ca0b9377d786143894917a967a12e597cbe4cd47ca365f9",
+    "metadata": {
+      "adapter_sha256": "24a08556e106e997f6844e5edc85e720575318ef6f9e129d278bbddc10a9ac34",
+      "model": "sft",
+      "protocol": {
+        "base": "Qwen/Qwen2.5-Coder-3B-Instruct",
+        "batch": 76,
+        "generation": {
+          "attempts": 5,
+          "max_tokens": 256,
+          "temperature": 0.7,
+          "top_p": 0.95
+        },
+        "pairs_sha256": "10d72c907f1215157449a670e8ca4814db828c75b855eea3fbf723c17aed9cfd",
+        "prompt_version": "v2",
+        "quantization": "BF16 weights, FP32 CPU calculations, BF16 KV",
+        "revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+        "sampler": "CPU sorted nucleus, verified suffix proposals",
+        "seed": 20261208,
+        "torch": "2.15.0"
+      },
+      "protocol_sha256": "f054cb41eb2839cc5d754f3524534801607bdf761f2a7e93cdc1685bf0a78903"
+    },
+    "raw_sha256": "fd6dafc5e932657cf1ad5828fc219f3ddf68b89dc8734edcb4404da976dc0aba"
   }
 }
