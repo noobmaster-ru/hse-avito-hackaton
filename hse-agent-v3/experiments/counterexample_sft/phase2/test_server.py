@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).parent))
-from student_server import LocalStudent, checked_adapter, completion, history  # noqa: E402
+from student_server import LocalStudent, checked_adapter, completion, history, tool_prefix  # noqa: E402
 from harness.agent import validate_turn  # noqa: E402
 
 
@@ -30,6 +30,15 @@ class Interface(unittest.TestCase):
             message, reason = completion(text, True, False)
             self.assertEqual(reason, "length")
             self.assertNotIn("tool_calls", message)
+
+    def test_tool_mode(self):
+        self.assertEqual(tool_prefix({}), "")
+        self.assertEqual(tool_prefix({"tools": [1], "tool_choice": "auto"}), "")
+        self.assertEqual(tool_prefix({"tools": [1], "tool_choice": "required"}), "<tool_call>\n")
+        with self.assertRaises(ValueError):
+            tool_prefix({"tool_choice": "required"})
+        message, _ = completion('```json\n{"name":"test","arguments":{}}\n```', True, True)
+        self.assertNotIn("tool_calls", message)
 
     def test_incomplete(self):
         for text in ["<tool_call>bad</tool_call>", "<tool_call>{", "<tool_call>[]</tool_call>"]:
@@ -66,7 +75,7 @@ def probe(arm):
                     ),
                 )
             ],
-            tool_choice="auto",
+            tool_choice="required",
         )
     )
     if response.envelope.get("adapter_sha256") != checked_adapter(arm)[1]:

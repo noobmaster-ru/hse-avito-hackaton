@@ -165,7 +165,7 @@ def run_agent(engine, *, max_calls, provider=None, model_config=None):
             tools = profile.request_tools(engine)
             offered = {t["function"]["name"]: t["function"]["parameters"] for t in tools}
             request = {"model": adapter.model, "temperature": cfg["temperature"], "max_tokens": cfg["max_tokens"],
-                       **adapter.request_options(), "tools": tools, "tool_choice": "required" if adapter.provider == "hse" else "auto",
+                       **adapter.request_options(), "tools": tools, "tool_choice": "required" if adapter.provider in ("hse", "vmk") else "auto",
                        "messages": messages}
             proposal = None
             if isinstance(adapter, LocalStudent):

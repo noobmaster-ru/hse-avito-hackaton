@@ -77,6 +77,17 @@ def history(messages):
     return result
 
 
+def tool_prefix(request):
+    choice = request.get("tool_choice", "auto")
+    if choice == "auto":
+        return ""
+    if choice != "required" or not request.get("tools"):
+        raise ValueError("Invalid tool choice")
+    # The caller requests a native call. Constrain only the opening delimiter.
+    # The model still generates the name, arguments, and closing delimiter.
+    return "<tool_call>\n"
+
+
 def completion(text, tools, stopped):
     message = {"role": "assistant", "content": text}
     if not stopped:
@@ -144,13 +155,16 @@ class Student:
         if type(limit) is not int or not 1 <= limit <= 8192 or not (0 <= temp <= 2 and 0 < p <= 1):
             raise ValueError("Unsupported generation options")
         tools = request.get("tools")
-        inputs = self.tok.apply_chat_template(
+        prefix = tool_prefix(request)
+        prompt = self.tok.apply_chat_template(
             history(request["messages"]),
             tools=tools,
             add_generation_prompt=True,
-            tokenize=True,
-            return_tensors="pt",
-        ).to(self.device)
+            tokenize=False,
+        )
+        inputs = self.tok(prompt + prefix, add_special_tokens=False, return_tensors="pt").input_ids.to(
+            self.device
+        )
         n = inputs.size(1)
         if n + limit > self.model.config.max_position_embeddings:
             raise ValueError("Context limit")
@@ -170,11 +184,12 @@ class Student:
         text = self.tok.decode(
             ids[:-1] if stopped else ids, skip_special_tokens=False, clean_up_tokenization_spaces=False
         )
-        message, reason = completion(text, tools, stopped)
+        message, reason = completion(prefix + text, tools, stopped)
         usage = dict(prompt_tokens=n, completion_tokens=len(ids), total_tokens=n + len(ids))
         return dict(
             model=LocalStudent.model,
             adapter_sha256=self.sha,
+            assistant_prefix=prefix,
             id="local-" + uuid.uuid4().hex,
             usage=usage,
             choices=[dict(index=0, finish_reason=reason, message=message)],
