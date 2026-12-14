@@ -1,6 +1,12 @@
 # Дообучение Qwen на контрпримерах AtCoder и проверка на Codeforces
 
-## Опубликованный эксперимент
+## Второй эксперимент
+
+[Сравнение пяти вариантов по 1 875 ответам](phase2/REPORT.md) · [Подготовка CodeContests+, LoRA и GRPO](phase2/README.md) · [Веса и журналы](phase2/results) · [Интеграция с агентом](../../docs/EXPERIMENTS.md#локальная-qwen-с-lora)
+
+Для проверки обоих адаптеров, истории обучения и метрик по сохранённым вердиктам выполните из корня репозитория `python3 -B hse-agent-v3/experiments/counterexample_sft/phase2/check.py`.
+
+## Первый эксперимент
 
 [Результаты по 1 260 попыткам](study/REPORT.md) · [Интервью](study/INTERVIEW.md) · [Веса](study/adapter) · [Исходный цикл обучения с исправленной выгрузкой](study/Qwen_TrickyBugs_train_T4.ipynb)
 
