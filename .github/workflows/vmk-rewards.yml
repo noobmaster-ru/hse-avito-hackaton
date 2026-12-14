@@ -1,0 +1,36 @@
+name: Build exhaustive rewards for GRPO
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      STUDY: hse-agent-v3/experiments/counterexample_sft/phase2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch pinned public dataset and extract selected programs as data
+        run: |
+          python3 -m venv "$RUNNER_TEMP/arrow"
+          "$RUNNER_TEMP/arrow/bin/pip" install --only-binary=:all: pyarrow==20.0.0
+          url='https://huggingface.co/datasets/HexQuant/Code-Contests-Plus/resolve/7b2a154ae94d502300c69b21fc91c3c023f27064/ccplus_1x/part-00000-of-00020.parquet'
+          curl -fsSL --retry 3 --max-time 480 "$url?download=true" -o "$RUNNER_TEMP/shard.parquet"
+          "$RUNNER_TEMP/arrow/bin/python" -BEs "$STUDY/mining.py" local "$RUNNER_TEMP/shard.parquet" "$RUNNER_TEMP/inputs.json"
+      - name: Build and verify the isolated judge
+        run: |
+          docker build --tag hse-agent-v3:1 hse-agent-v3/sandbox
+          cd hse-agent-v3
+          sudo -n env V3_DOCKER_TESTS=1 /usr/bin/python3 -BEs -m unittest discover -s experiments/counterexample_sft -p test_judge.py -q
+      - name: Verify the projection digest and run differential tests
+        run: sudo -n /usr/bin/python3 -BEs "$STUDY/rewards.py" "$RUNNER_TEMP/inputs.json" "$RUNNER_TEMP/rewards.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: exhaustive-rewards
+          path: ${{ runner.temp }}/rewards.json
+          if-no-files-found: warn
+          retention-days: 7
