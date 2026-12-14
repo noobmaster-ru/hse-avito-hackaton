@@ -138,14 +138,16 @@ class LastBlock:
         return -F.cross_entropy(logits, labels, reduction="none")
 
 
-def cache(folder):
+def cache(folder, *, layers=DEPTH - 1):
     manifest = json.loads((folder / "plan.json").read_bytes())
+    if manifest["layers"] != layers:
+        raise ValueError("Unexpected frozen depth")
     splits = {"train": [], "dev": []}
     ids = {"train": set(), "dev": set()}
     for record in manifest["tasks"]:
         name = record["name"]
         meta = json.loads((folder / (name + ".json")).read_bytes())
-        if record["key"] != meta["key"]:
+        if record["key"] != meta["key"] or meta.get("layers", DEPTH - 1) != layers:
             raise ValueError("Wrong feature file")
         hidden = load_file(folder / (name + ".safetensors"))["hidden"]
         for r in meta["examples"]:

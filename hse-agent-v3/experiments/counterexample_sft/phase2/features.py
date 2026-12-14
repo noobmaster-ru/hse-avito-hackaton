@@ -128,12 +128,14 @@ def groups(selected):
 
 
 @torch.inference_mode()
-def freeze(core, selected, dest):
+def freeze(core, selected, dest, *, layers=DEPTH - 1):
+    if not 0 < layers < DEPTH:
+        raise ValueError("Invalid number of frozen layers")
     dest.mkdir(exist_ok=True, parents=True)
     by_task = groups(selected)
     total = 0
     pending = []
-    manifest = dict(rows=len(selected), selection=fingerprint(selected), layers=DEPTH - 1, tasks=[])
+    manifest = dict(rows=len(selected), selection=fingerprint(selected), layers=layers, tasks=[])
     for i, batch in by_task.items():
         key = fingerprint(batch)
         name = str(i) + "-" + key[:12]
@@ -143,7 +145,8 @@ def freeze(core, selected, dest):
         total += len(plan["ids"])
         manifest["tasks"].append(dict(name=name, key=key, rows=len(batch), tokens=len(plan["ids"])))
         if file.exists() and side.exists():
-            if json.loads(side.read_text())["key"] != key:
+            stored = json.loads(side.read_text())
+            if stored["key"] != key or stored.get("layers", DEPTH - 1) != layers:
                 raise ValueError("Stale features")
             continue
         pending.append((i, file, side, key, plan))
@@ -157,7 +160,7 @@ def freeze(core, selected, dest):
             size += len(rec[-1]["ids"])
         xs = [core.emb[rec[-1]["ids"]].float() for rec in batch]
         freq = [frequencies(rec[-1]["positions"]) for rec in batch]
-        for j in range(DEPTH - 1):
+        for j in range(layers):
             w = core.block(j)
             xs = [tree(x, w, r[-1], fr) for x, r, fr in zip(xs, batch, freq, strict=True)]
             del w
@@ -169,7 +172,7 @@ def freeze(core, selected, dest):
             tmp = file.with_suffix(".tmp")
             save_file({"hidden": x.bfloat16()}, str(tmp))
             tmp.replace(file)
-            side.write_text(json.dumps(dict(key=key, examples=plan["examples"])))
+            side.write_text(json.dumps(dict(key=key, layers=layers, examples=plan["examples"])))
         log("cache saved", len(by_task) - len(pending), "/", len(by_task), "tasks")
     (dest / "plan.json").write_text(json.dumps(manifest, indent=2))
 
@@ -180,6 +183,7 @@ if __name__ == "__main__":
     cli.add_argument("folder", type=Path)
     cli.add_argument("out", type=Path)
     cli.add_argument("--count", type=int, default=5120)
+    cli.add_argument("--layers", type=int, default=DEPTH - 1)
     cli.add_argument("--inspect", action="store_true")
     args = cli.parse_args()
     tok = Tokenizer.from_file(str(args.model / "tokenizer.json"))
@@ -191,4 +195,4 @@ if __name__ == "__main__":
             sum(len(r["y"]) + 1 for r in selected),
         )
     else:
-        freeze(Core(args.model), selected, args.out)
+        freeze(Core(args.model), selected, args.out, layers=args.layers)
