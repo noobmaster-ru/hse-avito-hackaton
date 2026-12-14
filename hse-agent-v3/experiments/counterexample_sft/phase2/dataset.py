@@ -124,17 +124,29 @@ def assemble(local, evidence, verified):
         [fingerprint(local[i::SHARDS]) for i in range(SHARDS)]
         == json.loads((HERE / "projections.json").read_bytes())
     )
-    prompts = prepare(verified)[2]
+    blocked = json.loads((HERE / "exclusions.json").read_bytes())
+    must(fingerprint(blocked) == "68f80243997882f339daa692405e2d76baf8f4528d1073872922dcc7b98836d5")
 
     def norm(text):
-        return " ".join(text.lower().split())
+        return sha(" ".join(text.lower().split()))
 
-    held_text = {
-        norm(r["messages"][1]["content"].split(SEP)[0].removeprefix("Problem statement:\n"))
-        for rs in prompts.values()
-        for r in rs
-    }
-    held_code = {sha(r["code"].strip()) for ds in DATASETS for r in rows(verified / ds / "test_pairs.jsonl")}
+    held_text = set(blocked["normalized_statements"])
+    held_code = set(blocked["programs"])
+    must(len(held_code) == 75 and len(held_text) == 23)
+    if verified is not None:
+        prompts = prepare(verified)[2]
+        must(
+            held_text
+            == {
+                norm(r["messages"][1]["content"].split(SEP)[0].removeprefix("Problem statement:\n"))
+                for rs in prompts.values()
+                for r in rs
+            }
+        )
+        must(
+            held_code
+            == {sha(r["code"].strip()) for ds in DATASETS for r in rows(verified / ds / "test_pairs.jsonl")}
+        )
     must(all(norm(t["statement"]) not in held_text for t in local))
     rl = list(reward_rows(tasks, evidence["rewards"]))
     used = held_code | {r["code_sha256"] for r in rl}
@@ -165,10 +177,17 @@ def assemble(local, evidence, verified):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("tasks", type=Path)
-    cli.add_argument("verified", type=Path)
+    cli.add_argument(
+        "verified",
+        type=Path,
+        nargs="?",
+        help="Optional original replay directory for cross-checking the frozen exclusion hashes",
+    )
     cli.add_argument("dest", type=Path)
     cli.add_argument("--evidence", type=Path)
     args = cli.parse_args()
+    if args.evidence and not args.verified:
+        cli.error("Rebuilding labels requires the original held-out set")
     evidence = sources(args.evidence) if args.evidence else json.loads(gzip.decompress(EVIDENCE.read_bytes()))
     results, stats = assemble(json.loads(args.tasks.read_bytes()), evidence, args.verified)
     if args.evidence:
