@@ -1,5 +1,6 @@
 name: Paired counterexample evaluation V2
 on:
+  workflow_dispatch: {}
   repository_dispatch:
     types: [paired-v2]
 permissions:
@@ -26,6 +27,9 @@ jobs:
       - name: Check the sandbox with a synthetic known witness
         working-directory: hse-agent-v3
         run: sudo -n env V3_DOCKER_TESTS=1 /usr/bin/python3 -BEs -m unittest discover -s experiments/counterexample_sft -p test_judge.py -v
+      - name: Verify the student route on an independent synthetic problem
+        working-directory: hse-agent-v3
+        run: sudo -n env V3_DOCKER_TESTS=1 /usr/bin/python3 -BEs -m unittest tests.test_student -v
       - name: Judge the approved sample set
         if: github.event_name == 'repository_dispatch'
         run: sudo -n /usr/bin/python3 -BEs "$EXPERIMENT/phase2/evaluate.py" judge "$GITHUB_EVENT_PATH" --out "$RUNNER_TEMP/verdicts.json"

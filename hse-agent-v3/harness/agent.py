@@ -11,6 +11,7 @@ from harness.runtime.trace import environment_secrets, sanitize, utc
 from .arguments import validate
 from .history import hse_view
 from .profile import Profile
+from .student import LocalStudent, Proposals
 
 
 def arguments(raw):
@@ -95,6 +96,8 @@ def execute_turn(engine, profile, calls, text, number, parent, cache, stats, dea
                     result = profile.experiment(engine, name, args, fingerprint, number)
                 else:
                     result = profile.dispatch(engine, name, args)
+                if name == "read_submission" and getattr(profile, "proposals", None) is not None:
+                    profile.proposals.remember(result, record)
                 cache[cid] = (fingerprint, result)
             if isinstance(result, dict) and "error" in result:
                 stats["tool_errors"] += 1
@@ -130,6 +133,9 @@ def run_agent(engine, *, max_calls, provider=None, model_config=None):
     stats = {"model": adapter.model, "provider": provider.name, "max_calls": max_calls, "llm_calls": 0, "tool_calls": 0,
              "provider_errors": 0, "provider_failure_counts": {}, "protocol_errors": 0, "tool_errors": 0,
              "empty_experiments": 0, "token_usage": {}}
+    if isinstance(adapter, LocalStudent):
+        profile.proposals = Proposals()
+        stats["adapter_proposals"] = 0
     for field in ("prompt_tokens", "completion_tokens", "total_tokens"):
         stats["token_usage"][field] = {"known_sum": 0, "unknown_calls": 0}
     parent = engine.trace.event("harness_started", {}, stats)
@@ -161,6 +167,11 @@ def run_agent(engine, *, max_calls, provider=None, model_config=None):
             request = {"model": adapter.model, "temperature": cfg["temperature"], "max_tokens": cfg["max_tokens"],
                        **adapter.request_options(), "tools": tools, "tool_choice": "required" if adapter.provider == "hse" else "auto",
                        "messages": messages}
+            proposal = None
+            if isinstance(adapter, LocalStudent):
+                proposal = profile.proposals.request(engine, cfg, offered)
+                if proposal is not None:
+                    request = proposal
             # Configuration credentials never enter the sandbox or model context.
             if sanitize(request, environment_secrets()) != request:
                 reason = "sensitive_context"
@@ -219,6 +230,11 @@ def run_agent(engine, *, max_calls, provider=None, model_config=None):
                                    kind="generation", usage=meta["usage"], parent_id=event)
             previous_empty = stats["empty_experiments"]
             try:
+                if proposal is not None:
+                    successful = profile.proposals.apply(engine, profile, offered, reply, number, event, deadline, stats)
+                    engine.files.json("agent/messages.json", profile.messages)
+                    bad_turns = 0 if successful else bad_turns + 1
+                    continue
                 calls = validate_turn(reply)
                 if sanitize([calls, reply.text], environment_secrets()) != [calls, reply.text]:
                     raise ValueError("sensitive model response")

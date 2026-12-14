@@ -33,7 +33,7 @@ def fingerprint():
              "harness/AGENTS.md", "harness/agents/search.agent.md", "harness/prompts/search-task.prompt.md",
              "harness/tools/experiments.py"]
     paths += [f"harness/{name}.py" for name in (
-        "__init__", "agent", "arguments", "batch", "contracts", "coverage", "dataset", "engine",
+        "__init__", "agent", "student", "arguments", "batch", "contracts", "coverage", "dataset", "engine",
         "execution", "generated", "history", "profile", "smoke")]
     paths += [f"harness/runtime/{name}.py" for name in (
         "__init__", "artifacts", "config", "limits", "openrouter", "providers", "requests", "sandbox", "storage", "trace")]

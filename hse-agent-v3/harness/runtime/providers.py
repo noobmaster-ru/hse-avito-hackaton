@@ -5,6 +5,7 @@ import stat
 
 from .openrouter import ChatCompletions, OpenRouter, ProviderError
 from .trace import protect_file_credential
+from ..student import LocalStudent
 
 
 class HSE(ChatCompletions):
@@ -35,13 +36,14 @@ class HSE(ChatCompletions):
 
 
 LLM_PROFILES = {
+    "local-qwen3b": (LocalStudent.provider, LocalStudent.model),
     "openrouter-coder-next": (OpenRouter.provider, OpenRouter.model),
     "hse-coder-next": (HSE.provider, HSE.model),
 }
 
 
 def select_transport(settings):
-    transports = {OpenRouter.provider: OpenRouter, HSE.provider: HSE}
+    transports = {OpenRouter.provider: OpenRouter, HSE.provider: HSE, LocalStudent.provider: LocalStudent}
     provider = settings["provider"]
     if provider not in transports:
         raise ValueError("unknown harness provider")

@@ -115,6 +115,35 @@ class TestCPU(unittest.TestCase):
                     ref = m.residual(x, self.w, feat.attend(q, k.bfloat16().float(), v.bfloat16().float()))
                     torch.testing.assert_close(y[j], ref[-1], rtol=3e-5, atol=3e-5)
 
+    def test_response_only_training(self):
+        import fit
+
+        adapter = fit.create(self.w, 8, 16, "qkvo")
+        data = [(torch.randn(n, m.D), list(range(k))) for n, k in [(10, 4), (12, 5)]]
+        for a, b, _ in adapter.values():
+            with torch.no_grad():
+                b.normal_(std=0.002)
+        out = fit.answer_hidden(self.w, adapter, data)
+        expected = torch.cat(
+            [
+                m.full(x[None], self.w, m.frequencies(torch.arange(len(x))), adapter)[0][0, -len(y) :]
+                for x, y in data
+            ]
+        )
+        torch.testing.assert_close(out, expected, rtol=3e-5, atol=3e-5)
+        grads = torch.autograd.grad(out.square().mean(), fit.params(adapter))
+        control = torch.autograd.grad(expected.square().mean(), fit.params(adapter))
+        for g, ref in zip(grads, control):
+            torch.testing.assert_close(g, ref, rtol=1e-4, atol=1e-6)
+            self.assertTrue(g.abs().sum() > 0)
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            fit.export(adapter, root, "Unit test")
+            loaded = m.load_adapter(root)[35]
+            torch.testing.assert_close(fit.answer_hidden(self.w, loaded, data), out)
+
     def test_nucleus(self):
         logits = torch.randn(17, 3000)
         q = torch.rand(17)

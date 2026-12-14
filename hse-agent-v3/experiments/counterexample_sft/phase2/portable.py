@@ -153,7 +153,7 @@ def groups(core, rs, size):
 
 
 @torch.inference_mode()
-def prefill(core, rs, arms, folder):
+def prefill(core, rs, arms, folder, *, capture=False):
     # Share computation until the first LoRA layer. Save prompt KV once per problem solution.
     order, lengths, ids = groups(core, rs, 6)
     adapters = {name: load_adapter(path) for name, path in arms.items() if path is not None}
@@ -171,7 +171,8 @@ def prefill(core, rs, arms, folder):
                 xs[b], k, v = full(x, w, freqs[b], adapter.get(i))
                 for j in range(len(x)):
                     n = lengths[offset + j].item()
-                    kv.append(torch.stack([k[j, :n], v[j, :n]], 1).bfloat16())
+                    item = torch.stack([k[j, :n], v[j, :n]], 1)
+                    kv.append(item if capture and i == DEPTH - 1 else item.bfloat16())
                 offset += len(x)
             save_file({"kv": torch.cat(kv)}, str(folder / f"{model}-{i}.safetensors"))
             del w, kv, x, k, v
@@ -179,6 +180,12 @@ def prefill(core, rs, arms, folder):
         return xs
 
     common = layers(common, "shared", 0, split, {})
+    if capture:
+        if split != DEPTH - 1:
+            raise ValueError("This capture requires last-block adapters only")
+        states = torch.cat([x[: lengths[i]] for i, x in enumerate(v for batch in common for v in batch)])
+        save_file({"hidden": states}, str(folder / "prompt_hidden.safetensors"))
+        del states
     out = {}
     for name in arms:
         xs = layers(common.copy(), name, split, DEPTH, adapters.get(name, {}))
@@ -197,7 +204,7 @@ def cache_map(folder, name, split):
     ]
 
 
-def step(core, token, parents, lengths, caches, tail, t, previous, adapter):
+def step(core, token, parents, lengths, caches, tail, t, previous, adapter, *, capture=None):
     # GQA folds the eight query heads in each group into the SDPA query dimension.
     x = core.emb[token].float()
     lens = lengths[parents]
@@ -218,7 +225,9 @@ def step(core, token, parents, lengths, caches, tail, t, previous, adapter):
     for i in range(DEPTH):
         w = core.block(i)
         q, k, v = qkv(x, w, freq, adapter.get(i))
-        new = torch.stack((k, v), 1).bfloat16().unsqueeze(1)
+        if i == DEPTH - 1 and capture is not None:
+            capture(x)
+        new = torch.stack((k, v), 1).to(caches[i].dtype).unsqueeze(1)
         if t:
             new = torch.cat((tail[i].index_select(0, previous), new), dim=1)
         tail[i] = new
