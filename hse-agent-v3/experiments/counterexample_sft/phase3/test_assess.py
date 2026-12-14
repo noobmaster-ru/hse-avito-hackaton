@@ -105,6 +105,20 @@ class ScoringTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     stats.verify_row(rows[-1], set())
 
+    def test_switch_uses_original_attempt_positions(self):
+        def row(index):
+            return dict(
+                verdict="wrong_answer" if index == 2 else "match",
+                eos="False",
+                qualification_input="0",
+                extra_cases="0",
+            )
+
+        pair = dict(arms={"one": [row(i) for i in range(5)], "three": [row(-1) for _ in range(5)]})
+        results = stats.switches([pair], "three", "one")
+        self.assertEqual([x["at5"] for x in results], [1, 1, 1, 0, 0, 0])
+        self.assertFalse(any(x["strict"] for x in results))
+
     def test_paired_clusters(self):
         def pair(task, success):
             return dict(

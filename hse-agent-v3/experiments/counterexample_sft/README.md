@@ -1,5 +1,11 @@
 # Дообучение Qwen на контрпримерах AtCoder и проверка на Codeforces
 
+## Третий эксперимент
+
+[Один блок QKVO против трёх](phase3/README.md) · [Независимая выборка и обучение](phase3/REPRODUCE.md) · [Веса и журналы](phase3/results)
+
+На 89 новых программах Success@5 составил 47/89 для одного блока и 46/89 для трёх. Базовая 3B нашла 34 контрпримера к разным программам. Для проверки запустите из корня репозитория `python3 -B hse-agent-v3/experiments/counterexample_sft/phase3/depth_metrics.py`.
+
 ## Второй эксперимент
 
 [Сравнение пяти вариантов по 1 875 ответам](phase2/REPORT.md) · [Подготовка CodeContests+, LoRA и GRPO](phase2/README.md) · [Веса и журналы](phase2/results) · [Интеграция с агентом](../../docs/EXPERIMENTS.md#локальная-qwen-с-lora)

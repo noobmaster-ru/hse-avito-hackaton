@@ -236,10 +236,12 @@ def load():
     return pairs
 
 
-def success(pair, arm, k=5, exclude=()):
+def success(pair, arm, k=5, exclude=(), *, require_eos=False):
     return int(
         any(
-            r["verdict"] == "wrong_answer" and all(r[flag] == "0" for flag in exclude)
+            r["verdict"] == "wrong_answer"
+            and (not require_eos or r["eos"] == "True")
+            and all(r[flag] == "0" for flag in exclude)
             for r in pair["arms"][arm][:k]
         )
     )
@@ -264,6 +266,13 @@ def summarize(pairs, arm):
         valid=len(rows) - counts["invalid_input"],
         duplicate=sum(int(r["duplicate"]) for r in rows),
         no_eos=sum(r["eos"] == "False" for r in rows),
+        # Diagnostics only. A capped answer remains eligible for the registered endpoint.
+        valid_no_eos=sum(r["eos"] == "False" and r["verdict"] != "invalid_input" for r in rows),
+        at5_only_eos=sum(success(p, arm, require_eos=True) for p in pairs),
+        at5_strict=sum(
+            success(p, arm, exclude=["qualification_input", "extra_cases"], require_eos=True) for p in pairs
+        ),
+        any_valid=sum(any(r["verdict"] != "invalid_input" for r in p["arms"][arm]) for p in pairs),
         valid_distinct=sum(r["verdict"] != "invalid_input" and r["duplicate"] == "0" for r in rows),
         extra_cases=sum(int(r["extra_cases"]) for r in rows),
         qualification_inputs=sum(int(r["qualification_input"]) for r in rows),
@@ -272,11 +281,11 @@ def summarize(pairs, arm):
     )
 
 
-def contrast(pairs, arm, control):
+def contrast(pairs, arm, control, k=5):
     cells = Counter()
     grouped = defaultdict(list)
     for p in pairs:
-        x, y = success(p, arm), success(p, control)
+        x, y = success(p, arm, k), success(p, control, k)
         cells[x, y] += 1
         grouped[p["task"]].append(x - y)
     clusters = [(sum(row), len(row)) for _, row in sorted(grouped.items())]
@@ -296,6 +305,24 @@ def contrast(pairs, arm, control):
     )
 
 
+def switches(pairs, first, second):
+    """Exploratory replay only. Switch at the same fixed position for every program."""
+    counts = []
+    for n in range(6):
+        rows = [dict(arms={"mixed": p["arms"][first][:n] + p["arms"][second][n:]}) for p in pairs]
+        counts.append(
+            dict(
+                first_attempts=n,
+                at5=sum(success(p, "mixed") for p in rows),
+                strict=sum(
+                    success(p, "mixed", exclude=["qualification_input", "extra_cases"], require_eos=True)
+                    for p in rows
+                ),
+            )
+        )
+    return counts
+
+
 def compute():
     trained = training()
     pairs = load()
@@ -307,6 +334,11 @@ def compute():
         programs=len(pairs),
         models={a: summarize(pairs, a) for a in ARMS},
         primary_three_minus_one=contrast(pairs, "three", "one"),
+        exploratory=dict(
+            at1_three_minus_one=contrast(pairs, "three", "one", k=1),
+            three_then_one=switches(pairs, "three", "one"),
+            one_then_three=switches(pairs, "one", "three"),
+        ),
         secondary={a + "_minus_" + b: contrast(pairs, a, b) for a, b in comparisons},
     )
 

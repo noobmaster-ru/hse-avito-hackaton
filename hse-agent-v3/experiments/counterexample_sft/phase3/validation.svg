@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="476" viewBox="0 0 1120 476" role="img">
+<title>Ошибка на отложенных задачах по шагам обучения</title>
+<desc>Слева вся эпоха, справа последние четыре проверки в увеличенном масштабе. Чем ниже NLL, тем лучше.</desc>
+<rect width="1120" height="476" rx="14" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="32" y="43" text-anchor="start" font-size="28" fill="#162c45" font-weight="700">Ошибка на валидации</text>
+<text x="32" y="70" text-anchor="start" font-size="17" fill="#546779" font-weight="400">Средняя NLL на 1 489 токенах ответа и EOS. Ниже лучше.</text>
+<path d="M786 42 L828 42" stroke="#1958b7" stroke-width="3"/>
+<circle cx="807" cy="42" r="5" fill="#1958b7" stroke="white" stroke-width="1.5"/>
+<text x="839" y="48" text-anchor="start" font-size="18" fill="#162c45" font-weight="600">1 блок</text>
+<path d="M932 42 L974 42" stroke="#007767" stroke-width="3"/>
+<path d="M946.5 42 l6.5 -6.5 6.5 6.5 -6.5 6.5 Z" fill="#007767" stroke="white" stroke-width="1.5"/>
+<text x="985" y="48" text-anchor="start" font-size="18" fill="#162c45" font-weight="600">3 блока</text>
+<text x="84" y="113" text-anchor="start" font-size="20" fill="#162c45" font-weight="700">Полная эпоха</text>
+<path d="M84 366.0 L508 366.0" stroke="#dce4ec" stroke-width="1"/>
+<text x="70" y="371.0" text-anchor="end" font-size="16" fill="#546779" font-weight="400">1,8</text>
+<path d="M84 322.0 L508 322.0" stroke="#dce4ec" stroke-width="1"/>
+<text x="70" y="327.0" text-anchor="end" font-size="16" fill="#546779" font-weight="400">2,0</text>
+<path d="M84 278.0 L508 278.0" stroke="#dce4ec" stroke-width="1"/>
+<text x="70" y="283.0" text-anchor="end" font-size="16" fill="#546779" font-weight="400">2,2</text>
+<path d="M84 234.0 L508 234.0" stroke="#dce4ec" stroke-width="1"/>
+<text x="70" y="239.0" text-anchor="end" font-size="16" fill="#546779" font-weight="400">2,4</text>
+<path d="M84 190.0 L508 190.0" stroke="#dce4ec" stroke-width="1"/>
+<text x="70" y="195.0" text-anchor="end" font-size="16" fill="#546779" font-weight="400">2,6</text>
+<path d="M84 146.0 L508 146.0" stroke="#dce4ec" stroke-width="1"/>
+<text x="70" y="151.0" text-anchor="end" font-size="16" fill="#546779" font-weight="400">2,8</text>
+<path d="M84.0 366 L84.0 372" stroke="#dce4ec" stroke-width="1"/>
+<text x="84.0" y="393" text-anchor="end" font-size="16" fill="#546779" font-weight="400">0</text>
+<path d="M105.2 366 L105.2 372" stroke="#dce4ec" stroke-width="1"/>
+<text x="105.2" y="393" text-anchor="start" font-size="16" fill="#546779" font-weight="400">32</text>
+<path d="M190.0 366 L190.0 372" stroke="#dce4ec" stroke-width="1"/>
+<text x="190.0" y="393" text-anchor="middle" font-size="16" fill="#546779" font-weight="400">160</text>
+<path d="M296.0 366 L296.0 372" stroke="#dce4ec" stroke-width="1"/>
+<text x="296.0" y="393" text-anchor="middle" font-size="16" fill="#546779" font-weight="400">320</text>
+<path d="M402.0 366 L402.0 372" stroke="#dce4ec" stroke-width="1"/>
+<text x="402.0" y="393" text-anchor="middle" font-size="16" fill="#546779" font-weight="400">480</text>
+<path d="M508.0 366 L508.0 372" stroke="#dce4ec" stroke-width="1"/>
+<text x="508.0" y="393" text-anchor="middle" font-size="16" fill="#546779" font-weight="400">640</text>
+<polyline points="84.0,155.7 105.2,289.1 190.0,345.0 296.0,348.8 402.0,350.4 508.0,348.8" fill="none" stroke="#1958b7" stroke-width="3.3" stroke-linejoin="round"/>
+<circle cx="84.0" cy="155.7" r="5" fill="#1958b7" stroke="white" stroke-width="1.5"/>
+<circle cx="105.2" cy="289.1" r="5" fill="#1958b7" stroke="white" stroke-width="1.5"/>
+<circle cx="190.0" cy="345.0" r="5" fill="#1958b7" stroke="white" stroke-width="1.5"/>
+<circle cx="296.0" cy="348.8" r="5" fill="#1958b7" stroke="white" stroke-width="1.5"/>
+<circle cx="402.0" cy="350.4" r="5" fill="#1958b7" stroke="white" stroke-width="1.5"/>
+<circle cx="508.0" cy="348.8" r="5" fill="#1958b7" stroke="white" stroke-width="1.5"/>
+<polyline points="84.0,155.7 105.2,339.4 190.0,358.7 296.0,356.7 402.0,349.0 508.0,345.2" fill="none" stroke="#007767" stroke-width="3.3" stroke-linejoin="round"/>
+<path d="M77.5 155.7 l6.5 -6.5 6.5 6.5 -6.5 6.5 Z" fill="#007767" stroke="white" stroke-width="1.5"/>
+<path d="M98.7 339.4 l6.5 -6.5 6.5 6.5 -6.5 6.5 Z" fill="#007767" stroke="white" stroke-width="1.5"/>
+<path d="M183.5 358.7 l6.5 -6.5 6.5 6.5 -6.5 6.5 Z" fill="#007767" stroke="white" stroke-width="1.5"/>
+<path d="M289.5 356.7 l6.5 -6.5 6.5 6.5 -6.5 6.5 Z" fill="#007767" stroke="white" stroke-width="1.5"/>
+<path d="M395.5 349.0 l6.5 -6.5 6.5 6.5 -6.5 6.5 Z" fill="#007767" stroke="white" stroke-width="1.5"/>
+<path d="M501.5 345.2 l6.5 -6.5 6.5 6.5 -6.5 6.5 Z" fill="#007767" stroke="white" stroke-width="1.5"/>
+<text x="655" y="113" text-anchor="start" font-size="20" fill="#162c45" font-weight="700">Шаги 160–640 крупнее</text>
+<path d="M655 366.0 L1068 366.0" stroke="#dce4ec" stroke-width="1"/>
+<text x="641" y="371.0" text-anchor="end" font-size="16" fill="#546779" font-weight="400">1,82</text>
+<path d="M655 311.0 L1068 311.0" stroke="#dce4ec" stroke-width="1"/>
+<text x="641" y="316.0" text-anchor="end" font-size="16" fill="#546779" font-weight="400">1,84</text>
+<path d="M655 256.0 L1068 256.0" stroke="#dce4ec" stroke-width="1"/>
+<text x="641" y="261.0" text-anchor="end" font-size="16" fill="#546779" font-weight="400">1,86</text>
+<path d="M655 201.0 L1068 201.0" stroke="#dce4ec" stroke-width="1"/>
+<text x="641" y="206.0" text-anchor="end" font-size="16" fill="#546779" font-weight="400">1,88</text>
+<path d="M655 146.0 L1068 146.0" stroke="#dce4ec" stroke-width="1"/>
+<text x="641" y="151.0" text-anchor="end" font-size="16" fill="#546779" font-weight="400">1,90</text>
+<path d="M655.0 366 L655.0 372" stroke="#dce4ec" stroke-width="1"/>
+<text x="655.0" y="393" text-anchor="middle" font-size="16" fill="#546779" font-weight="400">160</text>
+<path d="M792.7 366 L792.7 372" stroke="#dce4ec" stroke-width="1"/>
+<text x="792.7" y="393" text-anchor="middle" font-size="16" fill="#546779" font-weight="400">320</text>
+<path d="M930.3 366 L930.3 372" stroke="#dce4ec" stroke-width="1"/>
+<text x="930.3" y="393" text-anchor="middle" font-size="16" fill="#546779" font-weight="400">480</text>
+<path d="M1068.0 366 L1068.0 372" stroke="#dce4ec" stroke-width="1"/>
+<text x="1068.0" y="393" text-anchor="middle" font-size="16" fill="#546779" font-weight="400">640</text>
+<polyline points="655.0,157.9 792.7,205.7 930.3,226.0 1068.0,205.6" fill="none" stroke="#1958b7" stroke-width="3.3" stroke-linejoin="round"/>
+<circle cx="655.0" cy="157.9" r="5" fill="#1958b7" stroke="white" stroke-width="1.5"/>
+<circle cx="792.7" cy="205.7" r="5" fill="#1958b7" stroke="white" stroke-width="1.5"/>
+<circle cx="930.3" cy="226.0" r="11" fill="white" stroke="#1958b7" stroke-width="2"/>
+<circle cx="930.3" cy="226.0" r="5" fill="#1958b7" stroke="white" stroke-width="1.5"/>
+<text x="966.3" y="249.0" text-anchor="middle" font-size="18" fill="#1958b7" font-weight="700">1,871</text>
+<circle cx="1068.0" cy="205.6" r="5" fill="#1958b7" stroke="white" stroke-width="1.5"/>
+<polyline points="655.0,330.3 792.7,304.1 930.3,209.1 1068.0,160.7" fill="none" stroke="#007767" stroke-width="3.3" stroke-linejoin="round"/>
+<circle cx="655.0" cy="330.3" r="11" fill="white" stroke="#007767" stroke-width="2"/>
+<path d="M648.5 330.3 l6.5 -6.5 6.5 6.5 -6.5 6.5 Z" fill="#007767" stroke="white" stroke-width="1.5"/>
+<text x="671.0" y="354.3" text-anchor="start" font-size="18" fill="#007767" font-weight="700">1,833</text>
+<path d="M786.2 304.1 l6.5 -6.5 6.5 6.5 -6.5 6.5 Z" fill="#007767" stroke="white" stroke-width="1.5"/>
+<path d="M923.8 209.1 l6.5 -6.5 6.5 6.5 -6.5 6.5 Z" fill="#007767" stroke="white" stroke-width="1.5"/>
+<path d="M1061.5 160.7 l6.5 -6.5 6.5 6.5 -6.5 6.5 Z" fill="#007767" stroke="white" stroke-width="1.5"/>
+<path d="M562 94 L562 400" stroke="#dce4ec" stroke-width="1"/>
+<path d="M32 419 L1088 419" stroke="#dce4ec" stroke-width="1"/>
+<text x="32" y="452" text-anchor="start" font-size="17" fill="#546779" font-weight="400">По горизонтали — шаг AdamW. Кольцом отмечен выбранный минимум каждого запуска.</text>
+</g></svg>
