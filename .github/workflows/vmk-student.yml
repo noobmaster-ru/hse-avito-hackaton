@@ -53,6 +53,7 @@ jobs:
             adapter|sft|grpo) arms="$SELECTED" ;;
             *) exit 1 ;;
           esac
+          status=0
           for arm in $arms; do
             log="$RUNNER_TEMP/$arm.log"
             "$RUNNER_TEMP/inference/bin/python" -BEs "$STUDY/student_server.py" "$RUNNER_TEMP/model" --arm "$arm" > "$log" 2>&1 &
@@ -64,10 +65,11 @@ jobs:
               sleep 2
             done
             grep -q '^Serving local harness' "$log"
-            sudo -n env V3_DOCKER_TESTS=1 VMK_LIVE_ARM="$arm" /usr/bin/python3 -BEs -m unittest tests.test_student -v
-            python3 -BEs "$STUDY/test_server.py" --probe "$arm"
+            sudo -n env V3_DOCKER_TESTS=1 VMK_LIVE_ARM="$arm" /usr/bin/python3 -BEs -m unittest tests.test_student -v || status=1
+            python3 -BEs "$STUDY/test_server.py" --probe "$arm" || status=1
             kill "$pid"
             wait "$pid" || true
             cat "$log"
             trap - EXIT
           done
+          exit "$status"

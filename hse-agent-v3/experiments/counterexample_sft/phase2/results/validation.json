@@ -1,0 +1,23 @@
+{
+  "selection": "e25cf5e33c4fdef6dfa05fe0984c0ef7254c1d8edb6f2901fc8d9676b1c22750",
+  "nll": {
+    "sft": 1.88413509384268,
+    "grpo": 1.8848297587971787
+  },
+  "sha256": {
+    "sft": "24a08556e106e997f6844e5edc85e720575318ef6f9e129d278bbddc10a9ac34",
+    "grpo": "6208b9371fc595eca9e9cfce688878edb17a09267d2c4453d7f7fd134c34c1c7"
+  },
+  "frobenius": {
+    "self_attn.q_proj": {
+      "base": 43.752876290405176,
+      "sft_delta": 5.232952787928092,
+      "grpo_minus_sft": 0.1569701253972932
+    },
+    "self_attn.v_proj": {
+      "base": 24.546656660820286,
+      "sft_delta": 3.99473810960509,
+      "grpo_minus_sft": 0.11942023118955485
+    }
+  }
+}

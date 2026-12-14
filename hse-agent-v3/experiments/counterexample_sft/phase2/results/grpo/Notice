@@ -1,0 +1,5 @@
+Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.
+
+Experimental GRPO PEFT adapter. CodeContests+ research run, 14 December 2026.
+Only attention LoRA updates in block 35 are provided. No original Qwen weights are redistributed.
+Non-commercial research only. See LICENSE.
