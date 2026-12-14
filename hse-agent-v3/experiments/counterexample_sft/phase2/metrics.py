@@ -118,6 +118,13 @@ def counts(group, arm):
         n=len(group),
         at1=sum(success(r, arm, 1) for r in group),
         at5=sum(success(r, arm) for r in group),
+        cumulative=[sum(success(r, arm, k) for r in group) for k in range(1, 6)],
+        valid_at5=sum(
+            any(r["verdict"] != "invalid_input" for r in row["arms"][arm].values()) for row in group
+        ),
+        valid_first_occurrences=sum(
+            r["verdict"] != "invalid_input" and r["duplicate"] == "0" for r in answers
+        ),
         attempts=len(answers),
         valid=sum(r["verdict"] != "invalid_input" for r in answers),
         public=sum(int(r["sample"]) for r in answers),
