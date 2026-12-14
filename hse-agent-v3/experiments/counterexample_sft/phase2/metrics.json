@@ -1,6 +1,34 @@
 {
   "atcoder": {
     "counts": {
+      "adapter": {
+        "at1": 2,
+        "at5": 16,
+        "attempts": 240,
+        "duplicate": 3,
+        "n": 48,
+        "outcomes": {
+          "invalid_input": 75,
+          "match": 141,
+          "wrong_answer": 24
+        },
+        "public": 1,
+        "valid": 165
+      },
+      "base": {
+        "at1": 4,
+        "at5": 14,
+        "attempts": 240,
+        "duplicate": 24,
+        "n": 48,
+        "outcomes": {
+          "invalid_input": 78,
+          "match": 141,
+          "wrong_answer": 21
+        },
+        "public": 2,
+        "valid": 162
+      },
       "coder_next": {
         "at1": 5,
         "at5": 13,
@@ -59,6 +87,42 @@
       }
     },
     "paired": {
+      "base_to_adapter": {
+        "delta_pp": 4.17,
+        "losses": 7,
+        "paired_task_ci95_pp": [
+          -14.81,
+          23.4
+        ],
+        "wins": 9
+      },
+      "coder_next_to_adapter": {
+        "delta_pp": 6.25,
+        "losses": 5,
+        "paired_task_ci95_pp": [
+          -11.9,
+          21.43
+        ],
+        "wins": 8
+      },
+      "v1_adapter_to_adapter": {
+        "delta_pp": 0.0,
+        "losses": 5,
+        "paired_task_ci95_pp": [
+          -14.63,
+          13.56
+        ],
+        "wins": 5
+      },
+      "v1_base_to_base": {
+        "delta_pp": 4.17,
+        "losses": 4,
+        "paired_task_ci95_pp": [
+          -11.76,
+          19.51
+        ],
+        "wins": 6
+      },
       "v1_coder_next_to_coder_next": {
         "delta_pp": 25.0,
         "losses": 0,
@@ -72,6 +136,34 @@
   },
   "codeforces": {
     "counts": {
+      "adapter": {
+        "at1": 5,
+        "at5": 14,
+        "attempts": 135,
+        "duplicate": 14,
+        "n": 27,
+        "outcomes": {
+          "invalid_input": 24,
+          "match": 87,
+          "wrong_answer": 24
+        },
+        "public": 0,
+        "valid": 111
+      },
+      "base": {
+        "at1": 3,
+        "at5": 11,
+        "attempts": 135,
+        "duplicate": 18,
+        "n": 27,
+        "outcomes": {
+          "invalid_input": 15,
+          "match": 103,
+          "wrong_answer": 17
+        },
+        "public": 0,
+        "valid": 120
+      },
       "coder_next": {
         "at1": 1,
         "at5": 5,
@@ -130,6 +222,42 @@
       }
     },
     "paired": {
+      "base_to_adapter": {
+        "delta_pp": 11.11,
+        "losses": 3,
+        "paired_task_ci95_pp": [
+          -6.67,
+          26.67
+        ],
+        "wins": 6
+      },
+      "coder_next_to_adapter": {
+        "delta_pp": 33.33,
+        "losses": 0,
+        "paired_task_ci95_pp": [
+          23.81,
+          40.0
+        ],
+        "wins": 9
+      },
+      "v1_adapter_to_adapter": {
+        "delta_pp": 37.04,
+        "losses": 0,
+        "paired_task_ci95_pp": [
+          22.22,
+          53.33
+        ],
+        "wins": 10
+      },
+      "v1_base_to_base": {
+        "delta_pp": 25.93,
+        "losses": 2,
+        "paired_task_ci95_pp": [
+          13.33,
+          38.1
+        ],
+        "wins": 9
+      },
       "v1_coder_next_to_coder_next": {
         "delta_pp": 0.0,
         "losses": 2,
@@ -143,6 +271,34 @@
   },
   "pooled": {
     "counts": {
+      "adapter": {
+        "at1": 7,
+        "at5": 30,
+        "attempts": 375,
+        "duplicate": 17,
+        "n": 75,
+        "outcomes": {
+          "invalid_input": 99,
+          "match": 228,
+          "wrong_answer": 48
+        },
+        "public": 1,
+        "valid": 276
+      },
+      "base": {
+        "at1": 7,
+        "at5": 25,
+        "attempts": 375,
+        "duplicate": 42,
+        "n": 75,
+        "outcomes": {
+          "invalid_input": 93,
+          "match": 244,
+          "wrong_answer": 38
+        },
+        "public": 2,
+        "valid": 282
+      },
       "coder_next": {
         "at1": 6,
         "at5": 18,
@@ -201,6 +357,42 @@
       }
     },
     "paired": {
+      "base_to_adapter": {
+        "delta_pp": 6.67,
+        "losses": 10,
+        "paired_task_ci95_pp": [
+          -6.85,
+          20.51
+        ],
+        "wins": 15
+      },
+      "coder_next_to_adapter": {
+        "delta_pp": 16.0,
+        "losses": 5,
+        "paired_task_ci95_pp": [
+          3.85,
+          26.32
+        ],
+        "wins": 17
+      },
+      "v1_adapter_to_adapter": {
+        "delta_pp": 13.33,
+        "losses": 5,
+        "paired_task_ci95_pp": [
+          2.74,
+          23.81
+        ],
+        "wins": 15
+      },
+      "v1_base_to_base": {
+        "delta_pp": 12.0,
+        "losses": 6,
+        "paired_task_ci95_pp": [
+          1.3,
+          22.67
+        ],
+        "wins": 15
+      },
       "v1_coder_next_to_coder_next": {
         "delta_pp": 16.0,
         "losses": 2,
