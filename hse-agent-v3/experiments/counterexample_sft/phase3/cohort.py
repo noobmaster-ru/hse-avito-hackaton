@@ -3,6 +3,7 @@
 import argparse
 import concurrent.futures
 import json
+import gzip
 from pathlib import Path
 import sys
 import hashlib
@@ -122,8 +123,11 @@ def verify(tasks):
     return fingerprint(tasks)
 
 
-def pool(tasks, history):
-    blocked = read(history)
+def pool(tasks, history=None):
+    if history is None:
+        blocked = json.loads(gzip.decompress((ROOT / "prior.json.gz").read_bytes()))
+    else:
+        blocked = read(history)
     old = set(blocked["solutions"])
     names = set(blocked["tasks"])
     desc = set(blocked["statements"])
@@ -151,7 +155,7 @@ def pool(tasks, history):
 
 def frozen(path):
     tasks = read(path)
-    check(verify(tasks) == read(ROOT / "pool.json")["projection_sha256"], "Projection changed")
+    check(pool(tasks) == read(ROOT / "pool.json"), "Projection or exclusions changed")
     return tasks
 
 
@@ -272,9 +276,7 @@ def main():
     args = cli.parse_args()
     if args.op == "extract":
         tasks = project(args.src)
-        if args.exclude:
-            save(ROOT / "pool.json", pool(tasks, args.exclude))
-        check(verify(tasks) == read(ROOT / "pool.json")["projection_sha256"], "Bad projection")
+        check(pool(tasks, args.exclude) == read(ROOT / "pool.json"), "Bad projection or exclusions")
         args.out.write_text(canonical(tasks))
         print(len(tasks), "contracts verified")
         return
