@@ -34,7 +34,7 @@ class Interface(unittest.TestCase):
     def test_tool_mode(self):
         self.assertEqual(tool_prefix({}), "")
         self.assertEqual(tool_prefix({"tools": [1], "tool_choice": "auto"}), "")
-        self.assertEqual(tool_prefix({"tools": [1], "tool_choice": "required"}), "<tool_call>\n")
+        self.assertEqual(tool_prefix({"tools": [1], "tool_choice": "required"}), '<tool_call>\n{"name": "')
         with self.assertRaises(ValueError):
             tool_prefix({"tool_choice": "required"})
         message, _ = completion('```json\n{"name":"test","arguments":{}}\n```', True, True)

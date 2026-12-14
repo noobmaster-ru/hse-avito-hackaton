@@ -83,9 +83,9 @@ def tool_prefix(request):
         return ""
     if choice != "required" or not request.get("tools"):
         raise ValueError("Invalid tool choice")
-    # The caller requests a native call. Constrain only the opening delimiter.
+    # The caller requests a native call. Constrain only the start of the serialization.
     # The model still generates the name, arguments, and closing delimiter.
-    return "<tool_call>\n"
+    return '<tool_call>\n{"name": "'
 
 
 def completion(text, tools, stopped):
