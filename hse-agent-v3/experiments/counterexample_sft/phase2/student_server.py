@@ -88,20 +88,38 @@ def tool_prefix(request):
     return '<tool_call>\n{"name": "'
 
 
-def completion(text, tools, stopped):
+def serialization(text, prefix, stopped):
+    # A required single JSON call can terminate at EOS instead of the optional
+    # closing delimiter. Parse the entire object below. Never complete JSON
+    # or accept a length-truncated sequence.
+    if stopped and prefix and text.startswith(prefix) and "</tool_call>" not in text:
+        return "single_json_eos"
+    return "tagged" if prefix else "auto"
+
+
+def completion(text, tools, stopped, prefix=""):
     message = {"role": "assistant", "content": text}
     if not stopped:
         return message, "length"
     if not tools or "<tool_call>" not in text:
         return message, "stop"
     calls = []
-    parts = re.split(r"<tool_call>(.*?)</tool_call>", text, flags=re.S)
+    if serialization(text, prefix, stopped) == "single_json_eos":
+        parts = ["", text.removeprefix("<tool_call>"), ""]
+    else:
+        parts = re.split(r"<tool_call>(.*?)</tool_call>", text, flags=re.S)
     if len(parts) == 1 or any("<tool_call>" in part or "</tool_call>" in part for part in parts[::2]):
         return message, "stop"
     for raw in parts[1::2]:
         try:
             fn = json.loads(raw)
-            if not isinstance(fn["name"], str) or not isinstance(fn["arguments"], dict):
+            if (
+                not isinstance(fn, dict)
+                or set(fn) != {"name", "arguments"}
+                or not isinstance(fn["name"], str)
+                or not fn["name"]
+                or not isinstance(fn["arguments"], dict)
+            ):
                 return message, "stop"
         except (ValueError, KeyError, TypeError):
             return message, "stop"
@@ -184,12 +202,13 @@ class Student:
         text = self.tok.decode(
             ids[:-1] if stopped else ids, skip_special_tokens=False, clean_up_tokenization_spaces=False
         )
-        message, reason = completion(prefix + text, tools, stopped)
+        message, reason = completion(prefix + text, tools, stopped, prefix)
         usage = dict(prompt_tokens=n, completion_tokens=len(ids), total_tokens=n + len(ids))
         return dict(
             model=LocalStudent.model,
             adapter_sha256=self.sha,
             assistant_prefix=prefix,
+            serialization=serialization(prefix + text, prefix, stopped) if tools else "raw",
             id="local-" + uuid.uuid4().hex,
             usage=usage,
             choices=[dict(index=0, finish_reason=reason, message=message)],

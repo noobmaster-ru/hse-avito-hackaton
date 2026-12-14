@@ -40,6 +40,22 @@ class Interface(unittest.TestCase):
         message, _ = completion('```json\n{"name":"test","arguments":{}}\n```', True, True)
         self.assertNotIn("tool_calls", message)
 
+    def test_required_json_at_eos(self):
+        prefix = tool_prefix({"tool_choice": "required", "tools": [1]})
+        text = prefix + 'test", "arguments":{"word":"abc"}}\n'
+        msg, reason = completion(text, True, True, prefix)
+        self.assertEqual(reason, "tool_calls")
+        self.assertEqual(msg["tool_calls"][0]["function"]["name"], "test")
+        for value, stop, pref in [
+            (text, False, prefix),
+            (text, True, ""),
+            (text + "explanation", True, prefix),
+            (text.rstrip()[:-1], True, prefix),
+            (text + text, True, prefix),
+        ]:
+            msg, reason = completion(value, True, stop, pref)
+            self.assertNotIn("tool_calls", msg)
+
     def test_incomplete(self):
         for text in ["<tool_call>bad</tool_call>", "<tool_call>{", "<tool_call>[]</tool_call>"]:
             message, reason = completion(text, True, True)
@@ -92,6 +108,7 @@ def probe(arm):
             dict(
                 arm=arm,
                 native_call=ok,
+                serialization=response.envelope.get("serialization"),
                 reason=response.finish_reason,
                 usage=response.usage,
                 diagnostic=None if ok else (response.text or "")[:320],
